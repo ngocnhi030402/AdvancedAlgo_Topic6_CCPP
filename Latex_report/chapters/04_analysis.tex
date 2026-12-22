@@ -1,0 +1,82 @@
+% RUBRIC: Phân tích & thiết kế thuật toán (20%)
+\chapter{Phân tích thuật toán}
+\label{ch:analysis}
+
+% MỤC 3.2 ĐIỂM 2: bất biến, điều kiện dừng; loại đảm bảo
+\section{Tính đúng}
+
+\subsection{STC}
+\begin{invariant}
+\todo{Robot luôn bám một bên cây khung, không cắt cạnh cây.}
+\end{invariant}
+\todo{Điều kiện dừng: sau $4K$ bước, với $K$ là số ô lớn đến được.}
+\begin{theorem}
+\todo{Phủ đúng một lần mọi ô thuộc các ô lớn trống đến được.}
+\end{theorem}
+\begin{proof}
+\todo{chứng minh}
+\end{proof}
+\todo{Khi nào bỏ sót ô: khối $2 \times 2$ bị chiếm một phần.}
+
+\subsection{Wavefront}
+\begin{invariant}
+\todo{Tập ô đã đi luôn liên thông.}
+\end{invariant}
+\todo{Điều kiện dừng: BFS không tìm được ô chưa phủ nào.}
+\begin{theorem}
+\todo{Phủ mọi ô đến được từ $s$.}
+\end{theorem}
+\begin{proof}
+\todo{chứng minh}
+\end{proof}
+
+\subsection{\BA}
+\begin{invariant}
+\todo{$M$ luôn liên thông và chỉ gồm ô tự do, nên luôn có đường quay lui trong $M$.}
+\end{invariant}
+\todo{Điều kiện dừng: $\mathcal{L} = \emptyset$. Vì sao luôn dừng: mỗi lần quay lui phủ thêm ít nhất một ô.}
+
+\todo{Không đảm bảo phủ đủ: nêu trường hợp $\mathcal{L}$ rỗng sớm.}
+
+\subsection{Tổng hợp đảm bảo}
+\begin{table}[htbp]
+\centering
+\caption{Loại đảm bảo của từng thuật toán}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+Thuật toán & Phủ đủ (complete) & Tối ưu \\
+\midrule
+STC           & \todo{} & \todo{} \\
+Wavefront     & \todo{} & \todo{} \\
+\BA{}          & \todo{} & \todo{} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% MỤC 3.2 ĐIỂM 3: thời gian và bộ nhớ (worst-case, mỗi vòng lặp), gắn với cấu trúc dữ liệu
+\section{Độ phức tạp}
+Ký hiệu: $N$ là số ô của lưới, $n$ là số ô đến được, $B$ là số lần bị kẹt, $L$ là độ dài đường đi.
+
+\subsection{STC}
+\todo{Từng pha: dựng lưới thô, dựng cây khung, lần đường đi.}
+
+\subsection{Wavefront}
+\todo{BFS ban đầu, chi phí mỗi bước, chi phí mỗi lần kẹt.}
+
+\subsection{\BA}
+\todo{Mỗi bước quét: $O(1)$. Mỗi lần quay lui: \Astar{} với heap. Tổng và trường hợp xấu nhất.}
+
+\subsection{Tổng hợp}
+\begin{table}[htbp]
+\centering
+\caption{Độ phức tạp trường hợp xấu nhất}
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+Thuật toán & Thời gian & Bộ nhớ & Cấu trúc dữ liệu \\
+\midrule
+STC       & \todo{} & \todo{} & \todo{} \\
+Wavefront & \todo{} & \todo{} & \todo{} \\
+\BA{}      & \todo{} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabularx}
+\end{table}

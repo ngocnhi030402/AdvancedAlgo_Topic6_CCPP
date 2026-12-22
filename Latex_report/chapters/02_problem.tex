@@ -1,0 +1,24 @@
+% MỤC 3.2 ĐIỂM 1: input, output, hàm mục tiêu, ràng buộc; độ khó kèm trích dẫn hoặc phác thảo quy dẫn
+\chapter{Phát biểu bài toán và độ khó}
+
+\section{Input và output}
+\begin{definition}[Bài toán phủ trên lưới]
+\todo{Input: lưới $R \times C$, tập ô tự do $F$, ô xuất phát $s \in F$.}
+
+\todo{Output: đường đi $P = (p_0, \dots, p_L)$ với $p_0 = s$.}
+\end{definition}
+
+\section{Ràng buộc}
+\todo{Mỗi bước sang ô kề theo 4 hướng: $p_t \in F$ và $\lVert p_t - p_{t-1} \rVert_1 = 1$.}
+
+\section{Hàm mục tiêu}
+\todo{Phủ tối đa số ô đến được từ $s$, sau đó giảm chi phí:}
+\begin{equation}
+  E(P) = L + \lambda \cdot \Turns(P)
+\end{equation}
+\todo{Giải thích $L$, $\Turns(P)$, $\lambda$; định nghĩa độ phủ và overlap.}
+
+\section{Độ khó}
+\todo{Bài toán tổng quát là NP-hard \cite{arkin2000lawn}.}
+
+\todo{Phác thảo quy dẫn từ chu trình Hamilton trên đồ thị lưới: lưới có $n$ ô có tour phủ dài đúng $n$ khi và chỉ khi có chu trình Hamilton.}
