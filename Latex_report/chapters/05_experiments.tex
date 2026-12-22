@@ -1,0 +1,127 @@
+% RUBRIC: Thực nghiệm theo metric chuẩn (25%): benchmark chuẩn, baseline, đủ số lần chạy,
+% thống kê đúng, optimality gap, so với paper
+\chapter{Thực nghiệm}
+
+\section{Thiết lập}
+% Runtime của các thuật toán phải đo trên CÙNG một máy mới được so sánh.
+\begin{itemize}
+  \item Phần cứng, trình biên dịch: \todo{CPU, RAM, hệ điều hành, g++, cờ biên dịch}
+  \item Bản đồ: \todo{MovingAI room/maze, floorplan, bản đồ sinh ngẫu nhiên; số lượng, kích thước}
+  \item Seed: \todo{tách seed tinh chỉnh và seed báo cáo}
+  % Dùng chung một định nghĩa metric cho mọi bảng (README nhánh tuann/bench_mark: quay đầu 180 độ = 2 lần quay).
+  \item Metric và baseline: \todo{định nghĩa số lần quay, overlap; baseline DFS}
+  \item Cách đo thời gian: \todo{số lần lặp, trung vị và IQR}
+\end{itemize}
+
+\section{So sánh ba thuật toán}
+% Nguồn: results/stc_metrics.csv, results/ba_star_metrics.csv
+\begin{table}[htbp]
+\centering
+\caption{Kết quả trung bình theo loại bản đồ}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Bản đồ & Thuật toán & Độ phủ (\%) & Độ dài & Số lần quay & Overlap (\%) & Thời gian (ms) \\
+\midrule
+Phòng   & STC       & & & & & \\
+        & Wavefront & & & & & \\
+        & \BA       & & & & & \\
+        & Baseline DFS & & & & & \\
+\midrule
+Mê cung & STC       & & & & & \\
+        & Wavefront & & & & & \\
+        & \BA       & & & & & \\
+        & Baseline DFS & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Nhận xét: thuật toán nào thắng ở metric nào, vì sao. Lưu ý STC phủ ít ô hơn trên một số bản đồ.}
+
+\todo{Kiểm định Wilcoxon cho mỗi kết luận ``A tốt hơn B''.}
+
+\section{So với kết quả trong paper}
+\todo{Số liệu paper báo cáo, số liệu của nhóm, giải thích chênh lệch (bản đồ khác, mô hình robot khác).}
+
+% MỤC 3.2 ĐIỂM 4: đồ thị log-log runtime so với lý thuyết; profiling phần tốn thời gian nhất
+\section{Thời gian chạy theo kích thước}
+% Nguồn: results/stc_scaling.csv, results/ba_star_scaling.csv
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{fig3_loglog_scaling}
+  \caption{STC: thời gian chạy và profiling}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{ba_star_scaling}
+  \caption{\BA: thời gian chạy theo số ô, thang log--log}
+\end{figure}
+
+\todo{Hình log--log của Wavefront.}
+
+\todo{So số mũ đo được với độ phức tạp ở Chương~\ref{ch:analysis}, giải thích nếu lệch.}
+
+\section{Profiling}
+% Nguồn: results/stc_profiling.csv; cột search_ms, motion_ms trong results/ba_star_scaling.csv
+\todo{Pha nào tốn thời gian nhất của từng thuật toán, chiếm bao nhiêu phần trăm.}
+
+% MỤC 3.2 ĐIỂM 5: ít nhất một lựa chọn thiết kế, phân tích bằng ablation và độ nhạy tham số
+\section{Ablation và độ nhạy tham số}
+\begin{table}[htbp]
+\centering
+\caption{Các lựa chọn thiết kế được phân tích}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+Thuật toán & Lựa chọn & Kết luận \\
+\midrule
+STC       & Cách dựng cây khung: DFS, BFS, ưu tiên hướng & \todo{} \\
+Wavefront & Loại sóng; độ nhạy \texttt{turn\_weight} & \todo{} \\
+\BA       & Cách chọn điểm quay lui; hướng quét & \todo{} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% Nguồn BA*: results/ba_star_ablation.csv (các dòng BA*-Paper, BA*+PathCost, BA*-Paper-EW)
+\todo{Bảng hoặc hình cho từng lựa chọn, kèm nhận xét khi nào không có lợi.}
+
+% MỤC 3.2 ĐIỂM 6: so với lời giải tối ưu hoặc lower bound trên instance nhỏ
+\section{Optimality gap}
+
+\begin{equation}
+  \mathrm{gap} = \frac{\text{giá trị thuật toán} - \mathrm{OPT}}{\mathrm{OPT}} \times 100\%
+\end{equation}
+
+\subsection{STC: số lần quay}
+% Nguồn: results/stc_optimality_gap.csv
+\todo{OPT ở đây là số lần quay ít nhất trong các cây khung, tìm bằng nhánh cận.}
+
+\begin{table}[htbp]
+\centering
+\caption{Optimality gap của STC}
+\begin{tabular}{lrrrr}
+\toprule
+Instance & OPT & STC-DFS & STC-BFS & Gap STC-DFS (\%) \\
+\midrule
+\todo{tên} & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{\BA{} và Wavefront: độ dài đường đi}
+% Nguồn: results/ba_star_optimality_gap.csv
+\todo{OPT là đường ngắn nhất đi qua mọi ô, tìm bằng BFS trên trạng thái (ô hiện tại, tập ô đã đi).}
+
+\begin{table}[htbp]
+\centering
+\caption{Optimality gap về độ dài}
+\begin{tabular}{lrrrrr}
+\toprule
+Instance & OPT & Wavefront & \BA & Gap Wavefront (\%) & Gap \BA{} (\%) \\
+\midrule
+\todo{tên} & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Nhận xét: gap lớn ở instance nào, nguyên nhân.}

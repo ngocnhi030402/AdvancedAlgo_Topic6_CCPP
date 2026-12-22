@@ -1,0 +1,65 @@
+% RUBRIC: Mở rộng / cải tiến (+1 bonus): cần có cơ sở, phân tích VÀ thực nghiệm chứng minh
+\chapter{Mở rộng và cải tiến}
+
+\section{STC-Opt}
+\todo{Ý tưởng: khởi tạo nhiều cây khung, hoán đổi cạnh để giảm số lần quay.}
+
+\todo{Phân tích: vì sao vẫn phủ đúng một lần; chi phí mỗi vòng hoán đổi.}
+
+% Nguồn: results/stc_ablation.csv
+\todo{Độ nhạy \texttt{max\_passes} $\in \{0, 1, 2, 5, 10, 50\}$.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig5_ablation_and_gap}
+  \caption{STC-Opt: độ nhạy \texttt{max\_passes} và optimality gap}
+\end{figure}
+
+\section{Wavefront-Opt}
+\todo{Ý tưởng: ưu tiên đi thẳng bằng \texttt{turn\_weight}; vì sao vẫn phủ đủ; thực nghiệm.}
+
+\section{\BA-Opt}
+\todo{Ba thay đổi: chọn điểm theo độ dài đường đi, đường quay lui ít quay, tìm tiếp khi $\mathcal{L}$ rỗng.}
+\begin{theorem}
+\todo{\BA-Opt phủ mọi ô đến được từ $s$.}
+\end{theorem}
+\begin{proof}
+\todo{Khi dừng, không ô nào trong $M$ còn ô kề chưa phủ.}
+\end{proof}
+\todo{Độ phức tạp: BFS thay cho \Astar.}
+
+% Nguồn: results/ba_star_ablation.csv
+\begin{table}[htbp]
+\centering
+\caption{Ablation của \BA{} (độ dài / số lần quay)}
+\begin{tabular}{lrrrr}
+\toprule
+Bản đồ & Paper & +PathCost & +Turn & Opt \\
+\midrule
+open\_room    & & & & \\
+multi\_room   & & & & \\
+maze          & & & & \\
+partial\_room & & & & \\
+clutter 10\%  & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Kiểm định thống kê}
+\begin{table}[htbp]
+\centering
+\caption{Kiểm định Wilcoxon signed-rank, bản cải tiến so với bản gốc}
+\small
+\begin{tabular}{llrrr}
+\toprule
+So sánh & Metric & Thắng/Hoà/Thua & Thay đổi TB (\%) & $p$ \\
+\midrule
+STC-Opt và STC-DFS   & Số lần quay & & & \\
+Wavefront-Opt và Wavefront & Số lần quay & & & \\
+\BA-Opt và \BA-Paper & Độ dài      & & & \\
+\BA-Opt và \BA-Paper & Số lần quay & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Kết luận về ý nghĩa thống kê và mức cải thiện thực tế.}

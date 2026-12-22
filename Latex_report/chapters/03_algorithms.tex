@@ -1,0 +1,61 @@
+% RUBRIC: Phương pháp & cài đặt (10%): cài đúng, lõi tự viết, cấu trúc dữ liệu phù hợp
+% Bản cải tiến (STC-Opt, BA*-Opt) để ở chương Mở rộng.
+\chapter{Thuật toán}
+
+\section{Khung cài đặt chung}
+\todo{C++17; lớp lưới, metric và kiểu kết quả dùng chung cho cả ba thuật toán. Nêu rõ phần tự viết và phần lấy từ nguồn khác.}
+
+\section{STC}
+\todo{Gom khối $2 \times 2$, dựng cây khung, đi vòng quanh cây.}
+
+\begin{algorithm}[htbp]
+\caption{STC}
+\begin{algorithmic}[1]
+\Require Lưới $G$, ô xuất phát $s$
+\Ensure Đường đi $P$
+\State \todo{các bước}
+\State \Return $P$
+\end{algorithmic}
+\end{algorithm}
+
+\todo{Hình minh họa cây khung và đường đi.}
+
+\todo{Lựa chọn thiết kế và cấu trúc dữ liệu: dùng gì, vì sao.}
+
+\section{Wavefront}
+\todo{BFS từ đích để gán khoảng cách, rồi đi sang ô kề chưa đi có điểm cao nhất; khi kẹt thì BFS tới ô chưa phủ gần nhất.}
+
+\begin{algorithm}[htbp]
+\caption{Wavefront}
+\begin{algorithmic}[1]
+\Require Lưới $G$, ô xuất phát $s$, ô đích $g$
+\Ensure Đường đi $P$
+\State \todo{các bước, gồm cả cách xử lý khi kẹt}
+\State \Return $P$
+\end{algorithmic}
+\end{algorithm}
+
+\todo{Công thức điểm: $\mathrm{score}(y) = D(y) - w \cdot [\text{phải quay}]$, với $w$ là \texttt{turn\_weight}.}
+
+\todo{Lựa chọn thiết kế và cấu trúc dữ liệu: dùng gì, vì sao.}
+
+\section{\BA}
+\todo{Quét zig-zag đến khi kẹt, chọn điểm quay lui, dùng \Astar{} đi tới đó qua các ô đã phủ.}
+
+\begin{algorithm}[htbp]
+\caption{\BA}
+\begin{algorithmic}[1]
+\Require Lưới $G$, ô xuất phát $s$
+\Ensure Đường đi $P$
+\State $M \gets \{s\}$ \Comment{các ô đã phủ}
+\State \todo{các bước còn lại}
+\State \Return $P$
+\end{algorithmic}
+\end{algorithm}
+
+\todo{Định nghĩa $\mu(s)$ và danh sách quay lui $\mathcal{L} = \{s \in M : \mu(s) \ge 1\}$.}
+
+\todo{Khác với paper: đường đi giữ trên lưới 4 hướng để dùng metric chung.}
+
+\todo{Lựa chọn thiết kế và cấu trúc dữ liệu: dùng gì, vì sao.}
+
