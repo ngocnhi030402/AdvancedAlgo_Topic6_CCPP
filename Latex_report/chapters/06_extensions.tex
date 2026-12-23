@@ -2,12 +2,16 @@
 \chapter{Mở rộng và cải tiến}
 
 \section{STC-Opt}
-\todo{Ý tưởng: khởi tạo nhiều cây khung, hoán đổi cạnh để giảm số lần quay.}
+\textbf{Ý tưởng:} Với mặt nạ cạnh cây $(N_M, E_M, S_M, W_M) \in \{0,1\}^4$ tại mỗi mega-cell $M \in V_c$, số lần quay $90^\circ$ xảy ra tại 4 ô con của $M$ thỏa công thức cục bộ chính xác:
+\begin{equation}
+  \mathrm{Turns}(M) = [N_M = W_M] + [W_M = S_M] + [S_M = E_M] + [E_M = N_M], \qquad \mathrm{Turns}(T) = \sum_{M \in V_c} \mathrm{Turns}(M).
+\end{equation}
+Do đó, đỉnh bậc 2 thẳng (\texttt{N+S} hoặc \texttt{E+W}) đóng góp $0$ lần quay, trong khi đỉnh bậc 1, góc vuông bậc 2 và ngã ba đóng góp $2$, còn ngã tư bậc 4 đóng góp $4$. Lấy cảm hứng từ TMSTC$^*$~\cite{lu2023tmstc}, \texttt{STC-Opt} thực hiện hai bước: (1) khởi tạo từ 5 cây khung định hướng (\texttt{AUTO\_STRAIGHT}, \texttt{H-Bias}, \texttt{V-Bias}, \texttt{DFS}, \texttt{BFS}) và chọn cây có $\mathrm{Turns}(T)$ nhỏ nhất; (2) tìm kiếm cục bộ hoán đổi cạnh trên chu trình cơ bản $T' = (T \cup \{e^+\}) \setminus \{e^-\}$.
 
-\todo{Phân tích: vì sao vẫn phủ đúng một lần; chi phí mỗi vòng hoán đổi.}
+\textbf{Phân tích:} Vì $T'$ vẫn là một cây khung trên cùng tập đỉnh $V_c$, theo Định lý ở Chương~\ref{ch:analysis}, đường đi thu được giữ nguyên độ phủ $100\%$ trên $V_c$, độ dài $4K$ và overlap $= 0\%$. Mỗi phép hoán đổi chỉ làm thay đổi mặt nạ của tối đa 4 đỉnh đầu mút nên độ giảm $\Delta\mathrm{Turns}$ được tính chính xác trong $O(1)$. Công thức khớp tuyệt đối (\texttt{formula\_turns == actual\_turns}) trên $265/265$ lượt thực nghiệm. Trên bản đồ \texttt{maps/dev/} (scale 2), \texttt{STC-Opt} giảm từ $1.6\%$ (\texttt{empty-32-32}) đến $65.0\%$ (\texttt{Berlin\_1\_256}: $22{,}607 \to 7{,}911$ lần quay).
 
 % Nguồn: results/stc_ablation.csv
-\todo{Độ nhạy \texttt{max\_passes} $\in \{0, 1, 2, 5, 10, 50\}$.}
+\textbf{Độ nhạy \texttt{max\_passes} $\in \{0, 1, 2, 5, 10, 50\}$} (tách riêng trên tập tinh chỉnh \texttt{seed = 7}): thuật toán hội tụ rất nhanh sau 2--3 vòng. Trên \texttt{tune\_open\_room\_64}, số lần quay giảm từ $196 \to 174$ (pass 1) $\to 168$ (pass 2) và tự dừng ở pass 3; bản \texttt{dfs\_only} cần $52$ phép hoán đổi nhưng chỉ đạt $188$ lần quay.
 
 \begin{figure}[htbp]
   \centering
@@ -54,7 +58,7 @@ clutter 10\%  & & & & \\
 \toprule
 So sánh & Metric & Thắng/Hoà/Thua & Thay đổi TB (\%) & $p$ \\
 \midrule
-STC-Opt và STC-DFS   & Số lần quay & & & \\
+STC-Opt và STC-DFS   & Số lần quay & 49/4/0 & $-20.59\%$ & $5.331 \times 10^{-10}$ \\
 Wavefront-Opt và Wavefront & Số lần quay & & & \\
 \BA-Opt và \BA-Paper & Độ dài      & & & \\
 \BA-Opt và \BA-Paper & Số lần quay & & & \\
