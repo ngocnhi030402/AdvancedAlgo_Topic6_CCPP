@@ -7,16 +7,18 @@
 
 \subsection{STC}
 \begin{invariant}
-\todo{Robot luôn bám một bên cây khung, không cắt cạnh cây.}
+Tại mọi bước của chế độ \texttt{CCW}, robot luôn đi sát mặt trái của cây khung phẳng $T$ (với \texttt{CW} là mặt phải), chỉ di chuyển giữa hai ô con 4-kề nhau thuộc $V_c$ và không bao giờ cắt qua cạnh cây $e \in E_T$.
 \end{invariant}
-\todo{Điều kiện dừng: sau $4K$ bước, với $K$ là số ô lớn đến được.}
+Điều kiện dừng: vòng lặp lần biên thực thi đúng $4K$ bước (với $K = |V_c|$ là số free mega-cell đến được từ ô xuất phát) rồi quay về ô xuất phát $s$.
 \begin{theorem}
-\todo{Phủ đúng một lần mọi ô thuộc các ô lớn trống đến được.}
+Trên thành phần liên thông $G_c = (V_c, E_c)$ có $K \ge 1$ free mega-cell và mọi cây khung $T$ của $G_c$, chu trình biên do STC sinh ra là một chu trình Hamilton đơn độ dài $4K$, phủ đúng một lần toàn bộ $4K$ ô con thuộc $V_c$ (\emph{overlap} $= 0\%$).
 \end{theorem}
 \begin{proof}
-\todo{chứng minh}
+Quy nạp theo số đỉnh $K$:
+\emph{Cơ sở} ($K=1$): đỉnh duy nhất có mặt nạ $(0,0,0,0)$, quy tắc biên đi vòng $NW \to SW \to SE \to NE \to NW$, phủ đúng 4 ô con mỗi ô 1 lần.
+\emph{Bước quy nạp}: giả sử mệnh đề đúng với cây $T'$ có $K-1$ đỉnh; gắn thêm lá $v$ vào $u \in T'$ qua một cạnh cây đơn $e = (u,v)$ (chẳng hạn phía Đông của $u$, phía Tây của $v$). Khi đó chỉ hai mũi tên trên mặt Đông của $u$ và mặt Tây của $v$ được nối chéo qua biên $e$: mũi tên $u.\mathrm{SE} \to u.\mathrm{NE}$ tách thành $u.\mathrm{SE} \to v.\mathrm{SW}$, chèn toàn bộ chu trình 3 bước $v.\mathrm{SW} \to v.\mathrm{SE} \to v.\mathrm{NE} \to v.\mathrm{NW}$, rồi quay lại $v.\mathrm{NW} \to u.\mathrm{NE}$. Chu trình mới vẫn là một vòng đơn đi qua đúng $4(K-1) + 4 = 4K$ ô con rời nhau, mỗi bước có khoảng cách Manhattan bằng $1$.
 \end{proof}
-\todo{Khi nào bỏ sót ô: khối $2 \times 2$ bị chiếm một phần.}
+\textbf{Khi nào bỏ sót ô:} Chỉ cần $1$ ô vật cản nằm trong khối $2 \times 2$, STC cổ điển loại bỏ cả $3$ ô tự do còn lại trong khối đó (\emph{partial mega-cell}). Tệ hơn, các cửa thông phòng rộng $1$ ô (như \texttt{room-32-32-4} và \texttt{16room\_000\_crop64}) cắt đứt tính liên thông của $G_c$, khiến STC cổ điển bị kẹt trong một phòng duy nhất (độ phủ lần lượt chỉ còn $0.59\%$ và $5.41\%$).
 
 \subsection{Wavefront}
 \begin{invariant}
@@ -46,7 +48,7 @@
 \toprule
 Thuật toán & Phủ đủ (complete) & Tối ưu \\
 \midrule
-STC           & \todo{} & \todo{} \\
+STC           & Chỉ trên $V_c$ (bỏ sót partial $2\times 2$); đủ 100\% trên bản đồ căn lưới $2\times 2$ (scale 2) & Tối ưu độ dài trên $V_c$ (overlap $=0\%$); không tối ưu số lần quay \\
 Wavefront     & \todo{} & \todo{} \\
 \BA{}          & \todo{} & \todo{} \\
 \bottomrule
@@ -58,7 +60,13 @@ Wavefront     & \todo{} & \todo{} \\
 Ký hiệu: $N$ là số ô của lưới, $n$ là số ô đến được, $B$ là số lần bị kẹt, $L$ là độ dài đường đi.
 
 \subsection{STC}
-\todo{Từng pha: dựng lưới thô, dựng cây khung, lần đường đi.}
+Với $N = RC$ ô lưới mịn và $K = |V_c| \le N/4$, $|E_c| \le 2K$:
+\begin{itemize}
+  \item \emph{Dựng lưới thô} (\texttt{build\_coarse\_grid}): duyệt $4K$ ô con một lần $\Rightarrow O(N)$ thời gian, $O(N/4)$ bộ nhớ.
+  \item \emph{Dựng cây khung lặp} (\texttt{build\_spanning\_tree}): mỗi đỉnh $M \in V_c$ được thăm đúng 1 lần và xét tối đa 4 lân cận $\Rightarrow O(|V_c| + |E_c|) = O(N)$ thời gian, $O(N/4)$ bộ nhớ.
+  \item \emph{Lần chu trình biên} (\texttt{trace\_stc\_path}): đúng $4K$ bước, mỗi bước đọc 4 bit mặt nạ và rẽ nhánh trong $O(1)$ $\Rightarrow O(N)$ thời gian, $O(N)$ bộ nhớ cho đường đi.
+\end{itemize}
+Tổng độ phức tạp trường hợp xấu nhất: $\Theta(N)$ thời gian và $\Theta(N)$ bộ nhớ.
 
 \subsection{Wavefront}
 \todo{BFS ban đầu, chi phí mỗi bước, chi phí mỗi lần kẹt.}
@@ -74,7 +82,7 @@ Ký hiệu: $N$ là số ô của lưới, $n$ là số ô đến được, $B$ 
 \toprule
 Thuật toán & Thời gian & Bộ nhớ & Cấu trúc dữ liệu \\
 \midrule
-STC       & \todo{} & \todo{} & \todo{} \\
+STC       & $O(N)$ & $O(N)$ & Mảng phẳng bitmask 4 bit, ngăn xếp/hàng đợi lặp \\
 Wavefront & \todo{} & \todo{} & \todo{} \\
 \BA{}      & \todo{} & \todo{} & \todo{} \\
 \bottomrule

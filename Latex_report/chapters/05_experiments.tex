@@ -64,7 +64,8 @@ Mê cung & STC       & & & & & \\
 
 \section{Profiling}
 % Nguồn: results/stc_profiling.csv; cột search_ms, motion_ms trong results/ba_star_scaling.csv
-\todo{Pha nào tốn thời gian nhất của từng thuật toán, chiếm bao nhiêu phần trăm.}
+Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\%$ ($4.56$\,ms).
+\todo{Pha tốn thời gian nhất của Wavefront và \BA.}
 
 % MỤC 3.2 ĐIỂM 5: ít nhất một lựa chọn thiết kế, phân tích bằng ablation và độ nhạy tham số
 \section{Ablation và độ nhạy tham số}
@@ -75,7 +76,7 @@ Mê cung & STC       & & & & & \\
 \toprule
 Thuật toán & Lựa chọn & Kết luận \\
 \midrule
-STC       & Cách dựng cây khung: DFS, BFS, ưu tiên hướng & \todo{} \\
+STC       & Cách dựng cây khung: DFS, BFS, ưu tiên hướng (\texttt{H-Bias}, \texttt{AUTO\_STRAIGHT}) & Mọi cây khung giữ nguyên độ dài $4K$ và overlap $0\%$; ưu tiên đi thẳng giảm rõ số lần quay so với DFS/BFS \\
 Wavefront & Loại sóng; độ nhạy \texttt{turn\_weight} & \todo{} \\
 \BA       & Cách chọn điểm quay lui; hướng quét & \todo{} \\
 \bottomrule
@@ -94,16 +95,23 @@ Wavefront & Loại sóng; độ nhạy \texttt{turn\_weight} & \todo{} \\
 
 \subsection{STC: số lần quay}
 % Nguồn: results/stc_optimality_gap.csv
-\todo{OPT ở đây là số lần quay ít nhất trong các cây khung, tìm bằng nhánh cận.}
+$\mathrm{OPT}$ là số lần quay ít nhất trong tất cả các cây khung trên $G_c$, tìm bằng bộ giải nhánh cận chính xác (\texttt{solve\_exact\_min\_turns\_stc}) với cận dưới cục bộ theo mặt nạ 4 bit.
 
 \begin{table}[htbp]
 \centering
-\caption{Optimality gap của STC}
-\begin{tabular}{lrrrr}
+\caption{Optimality gap về số lần quay của STC trên instance nhỏ (chứng minh tối ưu 8/8)}
+\begin{tabular}{lrrrrr}
 \toprule
-Instance & OPT & STC-DFS & STC-BFS & Gap STC-DFS (\%) \\
+Instance & $V$ & OPT & STC-DFS (gap) & STC-BFS (gap) & STC-Opt (gap) \\
 \midrule
-\todo{tên} & & & & \\
+\texttt{open\_2x2}            & 4  & 8  & 8 (0.00\%)  & 8 (0.00\%)   & 8 (0.00\%) \\
+\texttt{open\_2x3}            & 6  & 8  & 8 (0.00\%)  & 12 (50.00\%) & 8 (0.00\%) \\
+\texttt{open\_3x3}            & 9  & 12 & 14 (16.67\%) & 12 (0.00\%) & 12 (0.00\%) \\
+\texttt{obs\_3x3\_center}     & 8  & 10 & 10 (0.00\%) & 10 (0.00\%)  & 10 (0.00\%) \\
+\texttt{open\_3x4}            & 12 & 12 & 18 (50.00\%) & 16 (33.33\%) & 12 (0.00\%) \\
+\texttt{obs\_4x4\_two\_pillars} & 14 & 16 & 20 (25.00\%) & 20 (25.00\%) & 16 (0.00\%) \\
+\texttt{obs\_4x4\_u\_room}    & 14 & 12 & 18 (50.00\%) & 18 (50.00\%) & 12 (0.00\%) \\
+\texttt{open\_4x4}            & 16 & 16 & 18 (12.50\%) & 16 (0.00\%)  & 16 (0.00\%) \\
 \bottomrule
 \end{tabular}
 \end{table}
