@@ -3,7 +3,27 @@
 \chapter{Thuật toán}
 
 \section{Khung cài đặt chung}
-\todo{C++17; lớp lưới, metric và kiểu kết quả dùng chung cho cả ba thuật toán. Nêu rõ phần tự viết và phần lấy từ nguồn khác.}
+\label{sec:framework}
+Mọi thuật toán được viết bằng C++17, dùng chung một lớp lưới và một giao diện: nhận bản đồ và ô xuất phát, trả về đường đi.
+\begin{verbatim}
+CoverageResult plan(const Grid& grid, const Cell& start);
+\end{verbatim}
+Đường đi phải tuân theo bốn quy tắc:
+\begin{enumerate}
+  \item Bắt đầu tại ô xuất phát.
+  \item Mỗi ô tiếp theo là ô tự do kề cạnh với ô trước. Được phép đi lại ô cũ.
+  \item Nếu không thể bắt đầu từ ô xuất phát đã cho thì trả về đường đi rỗng kèm lý do.
+  \item Cùng đầu vào luôn cho cùng một đường đi.
+\end{enumerate}
+Các bản cài đặt được đăng ký trong một danh sách ở \texttt{src/planners.cpp}. Chương trình demo, bộ kiểm thử và benchmark đều chạy theo danh sách này.
+
+\paragraph{Kiểm thử chung.}
+\label{sec:tests}
+Ngoài kiểm thử riêng của từng thuật toán, có hai bộ kiểm thử chung:
+\begin{itemize}
+  \item \texttt{test\_contract} chạy từng thuật toán trên bốn hình nhỏ và năm bản đồ MovingAI, rồi kiểm tra bốn quy tắc ở trên. Thuật toán nào cam kết phủ hết thì phải phủ hết.
+  \item \texttt{test\_benchmark} kiểm tra hàm đo, bản đồ sinh theo seed và lời giải tối ưu trên các trường hợp đã biết trước đáp án.
+\end{itemize}
 
 \section{STC}
 Spanning Tree Coverage (STC)~\cite{gabriely2001stc} gom lưới mịn $G$ kích thước $R \times C$ thành lưới thô gồm các khối $2 \times 2$ (\emph{mega-cell}) $M_{i,j} = \{NW=(2i,2j),\, NE=(2i,2j+1),\, SW=(2i+1,2j),\, SE=(2i+1,2j+1)\}$ với $0 \le i < \lfloor R/2 \rfloor$, $0 \le j < \lfloor C/2 \rfloor$. Mỗi mega-cell được phân loại thành:

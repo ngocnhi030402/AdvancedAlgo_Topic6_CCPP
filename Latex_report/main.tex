@@ -19,6 +19,9 @@
 \graphicspath{{figures/}{../results/figures/}}
 
 \floatname{algorithm}{Thuật toán}
+% Chừa khoảng trống giữa tiêu đề và bảng; cột X của tabularx căn trái để không bị giãn từ.
+\setlength{\belowcaptionskip}{6pt}
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newtheorem{theorem}{Định lý}[chapter]
 \newtheorem{invariant}[theorem]{Bất biến}
 \theoremstyle{definition}
@@ -30,6 +33,14 @@
 \newcommand{\BA}{BA\texorpdfstring{$^*$}{*}}
 \newcommand{\Astar}{A\texorpdfstring{$^*$}{*}}
 \newcommand{\Turns}{\mathrm{Turns}}
+
+% Số liệu do scripts/summarize.py sinh ra (xem đầu chapters/05_experiments.tex).
+% \rows{ten}: các dòng của bảng, đọc từ generated/ten.tex. Dùng \@@input vì \input thường gây lỗi trước \bottomrule.
+\makeatletter
+\newcommand{\rows}[1]{\@@input generated/#1.tex }
+\makeatother
+% \kq{ten}{gia tri}: một con số trong câu văn, lấy từ bảng ten. Chỉ in ra giá trị.
+\newcommand{\kq}[2]{#2}
 
 \begin{document}
 

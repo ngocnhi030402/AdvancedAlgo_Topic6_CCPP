@@ -1,69 +1,334 @@
 % RUBRIC: Thực nghiệm theo metric chuẩn (25%): benchmark chuẩn, baseline, đủ số lần chạy,
 % thống kê đúng, optimality gap, so với paper
+%
+% CÁCH CẬP NHẬT SỐ LIỆU (khi thuật toán thay đổi):
+%   1. ./build/run_experiments          2. python scripts/summarize.py        3. python scripts/draw_examples.py
+%   - Bảng: \rows{ten} đọc các dòng số liệu trong generated/ten.tex, tự cập nhật sau bước 2.
+%   - Hình: figures/*.png, tự cập nhật sau bước 2 và 3.
+%   - Số trong câu văn: \kq{ten}{gia tri}. Bước 2 in ra những số không còn khớp với bảng "ten" để sửa tay.
+%   - Đọc lại các đoạn "Nhận xét": kết luận có thể đổi khi số liệu đổi.
 \chapter{Thực nghiệm}
+\label{ch:experiments}
 
-\section{Thiết lập}
-% Runtime của các thuật toán phải đo trên CÙNG một máy mới được so sánh.
-\begin{itemize}
-  \item Phần cứng, trình biên dịch: \todo{CPU, RAM, hệ điều hành, g++, cờ biên dịch}
-  \item Bản đồ: \todo{MovingAI room/maze, floorplan, bản đồ sinh ngẫu nhiên; số lượng, kích thước}
-  \item Seed: \todo{tách seed tinh chỉnh và seed báo cáo}
-  % Dùng chung một định nghĩa metric cho mọi bảng (README nhánh tuann/bench_mark: quay đầu 180 độ = 2 lần quay).
-  \item Metric và baseline: \todo{định nghĩa số lần quay, overlap; baseline DFS}
-  \item Cách đo thời gian: \todo{số lần lặp, trung vị và IQR}
-\end{itemize}
+Chương này trả lời năm câu hỏi trong Bảng~\ref{tab:questions}. Mọi thuật toán chạy trên cùng bản đồ, cùng ô xuất phát, cùng máy tính và được đo bằng cùng một hàm.
 
-\section{So sánh ba thuật toán}
-% Nguồn: results/stc_metrics.csv, results/ba_star_metrics.csv
 \begin{table}[htbp]
 \centering
-\caption{Kết quả trung bình theo loại bản đồ}
-\small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llrrrrr}
+\caption{Năm thí nghiệm của benchmark}
+\label{tab:questions}
+\small
+\begin{tabularx}{\textwidth}{lXXl}
 \toprule
-Bản đồ & Thuật toán & Độ phủ (\%) & Độ dài & Số lần quay & Overlap (\%) & Thời gian (ms) \\
+Thí nghiệm & Câu hỏi & Bản đồ & Kết quả \\
 \midrule
-Phòng   & STC       & & & & & \\
-        & Wavefront & & & & & \\
-        & \BA       & & & & & \\
-        & Baseline DFS & & & & & \\
-\midrule
-Mê cung & STC       & & & & & \\
-        & Wavefront & & & & & \\
-        & \BA       & & & & & \\
-        & Baseline DFS & & & & & \\
+\texttt{coverage}   & Mỗi thuật toán phủ được bao nhiêu phần bản đồ gốc? & 26 bản đồ, giữ nguyên & Mục~\ref{sec:coverage} \\
+\texttt{cost}       & Khi đều phủ hết, thuật toán nào đi ngắn hơn, ít quay hơn? & 26 bản đồ trên, mỗi ô chia thành $2 \times 2$ ô & Mục~\ref{sec:cost} \\
+\texttt{resolution} & Kết quả thay đổi thế nào khi ô lưới to hoặc nhỏ đi? & 5 bản đồ phòng và mê cung, 5 độ phân giải & Mục~\ref{sec:resolution} \\
+\texttt{scaling}    & Thời gian chạy và bộ nhớ tăng thế nào theo số ô? & 3 bản đồ, tới khoảng 1 triệu ô & Mục~\ref{sec:scaling} \\
+\texttt{optimal}    & Còn cách lời giải tối ưu bao xa? & 13 bản đồ rất nhỏ, tối đa 16 ô & Mục~\ref{sec:gap} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================================================
+\section{Thiết lập}
+\label{sec:setup}
+
+\subsection{Máy tính và thuật toán}
+Toàn bộ số liệu chung được đo trên một máy (Bảng~\ref{tab:machine}), các thuật toán chạy lần lượt.
+
+\begin{table}[htbp]
+\centering
+\caption{Cấu hình máy và phiên bản phần mềm}
+\label{tab:machine}
+\small
+\begin{tabular}{ll}
+\toprule
+\rows{machine}
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Nhận xét: thuật toán nào thắng ở metric nào, vì sao. Lưu ý STC phủ ít ô hơn trên một số bản đồ.}
+Mỗi thuật toán STC, Wavefront và \BA{} có hai bản: bản gốc và bản cải tiến, ký hiệu \emph{Opt} (Chương~\ref{ch:extensions}). Baseline là DFS: robot đi theo thứ tự duyệt sâu và lùi lại từng bước khi hết ô mới.
 
-\todo{Kiểm định Wilcoxon cho mỗi kết luận ``A tốt hơn B''.}
+\subsection{Bản đồ}
+\label{sec:maps}
+Bản đồ được chia thành hai tập tách biệt:
+\begin{itemize}
+  \item \textbf{Tập phát triển} (\texttt{maps/dev}, 8 bản đồ MovingAI): dùng để viết, thử và chỉnh tham số thuật toán.
+  \item \textbf{Tập so sánh} (26 bản đồ, Bảng~\ref{tab:maps} và Hình~\ref{fig:maps}): chỉ dùng để báo cáo kết quả.
+\end{itemize}
+\todo{Từng thuật toán: tham số của bản Opt được chọn trên bản đồ nào}
 
+\begin{table}[htbp]
+\centering
+\caption{Tập so sánh: 6 bản đồ MovingAI và 20 bản đồ tự sinh}
+\label{tab:maps}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{lllrX}
+\toprule
+Loại & Bản đồ & Rộng $\times$ cao & Số ô tự do & Đặc điểm \\
+\midrule
+Phòng      & \texttt{room-64-64-8}            & $64 \times 64$   & 3\,232  & Phòng nhỏ, cửa rộng 1 ô \\
+           & \texttt{room-64-64-16}           & $64 \times 64$   & 3\,646  & Phòng lớn hơn, cửa rộng 1 ô \\
+           & Tự sinh, seed 1--5               & $64 \times 64$   & khoảng 3\,530 & Phòng $10 \times 10$ ô, cửa rộng 1 ô \\
+\midrule
+Mê cung    & \texttt{maze-128-128-2}          & $128 \times 128$ & 10\,858 & Lối đi rộng 2 ô \\
+           & \texttt{maze-128-128-10}         & $128 \times 128$ & 14\,818 & Lối đi rộng 10 ô \\
+           & Tự sinh, seed 1--5               & $65 \times 65$   & 3\,069  & Lối đi rộng 3 ô, không có vòng \\
+\midrule
+Thành phố  & \texttt{Paris\_1\_256}           & $256 \times 256$ & 47\,096 & Vật cản cong và chéo \\
+Kho hàng   & \texttt{warehouse-10-20-10-2-1}  & $161 \times 63$  & 5\,699  & Lối đi dài giữa các kệ hàng \\
+Văn phòng  & Tự sinh, seed 1--5               & $128 \times 96$  & khoảng 9\,370 & Sơ đồ mặt bằng: hành lang, phòng, bàn, cột \\
+Ngẫu nhiên & Tự sinh, seed 1--5               & $64 \times 64$   & khoảng 3\,260 & 20\,\% ô là vật cản rời rạc \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{example_maps}
+  \caption{Tám bản đồ đại diện của tập so sánh (đen: vật cản, trắng: ô tự do)}
+  \label{fig:maps}
+\end{figure}
+
+Bản đồ MovingAI lấy từ bộ MAPF benchmark \cite{stern2019mapf,sturtevant2012benchmarks} và được giữ nguyên. Các bản đồ phòng và mê cung cỡ $512 \times 512$ của MovingAI có tường hoặc cửa chỉ dày 1 ô: khi hạ độ phân giải, tường biến mất hoặc cửa bị bịt kín. Vì vậy ở đây dùng các bản đồ cỡ 64 và 128 ô của cùng nguồn. Hai mươi bản đồ tự sinh bổ sung số mẫu cho kiểm định thống kê; cùng một seed luôn sinh ra cùng một bản đồ.
+
+\subsection{Cách đo một đường đi}
+\label{sec:measure}
+Gọi $N$ là số ô tự do đến được từ ô xuất phát. Một hàm chung đếm các metric sau từ đường đi, nên không thuật toán nào được đếm theo quy ước riêng:
+\begin{itemize}
+  \item \textbf{Độ phủ}: số ô đã đi qua chia cho $N$.
+  \item \textbf{Độ dài} $L$: số bước đi. Đường đi phủ hết có $L \ge N - 1$.
+  \item \textbf{Số lần quay}: quay $90^\circ$ tính là 1, quay đầu $180^\circ$ tính là 2.
+  \item \textbf{Overlap}: số lượt đi lại ô cũ chia cho số ô đã phủ.
+  \item \textbf{Chi phí} $E = L + \lambda \cdot \Turns$ với $\lambda = 2$: thời gian hoàn thành, tính theo số bước.
+\end{itemize}
+Đường đi được tính đến ô mới cuối cùng. Đoạn STC đi về ô xuất phát không phủ thêm ô nào nên không được tính. Hình~\ref{fig:measure} minh hoạ cách đếm.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{example_measure}
+  \caption{Ví dụ đếm độ dài $L$, số lần quay và chi phí $E = L + 2\,\Turns$. Chấm xanh: ô xuất phát; ô vuông đỏ: ô mới cuối cùng; nền vàng: ô bị đi lại. Hai đường (a) và (b) dài bằng nhau nhưng (b) quay nhiều hơn gấp đôi. Đường (c) quay đầu hai lần nên có $2 + 1 + 2 = 5$ lần quay.}
+  \label{fig:measure}
+\end{figure}
+
+Giá trị $\lambda = 2$ dựa trên robot mô phỏng trong \cite{lu2023tmstc}: vận tốc 0.5\,m/s, tốc độ xoay 0.8\,rad/s, ô vuông cạnh 0.5\,m. Robot này đi qua một ô mất 1\,s và xoay $90^\circ$ mất $(\pi/2)/0.8 \approx 1.96$\,s, tức khoảng hai bước (chưa kể thời gian tăng và giảm tốc).
+
+\subsection{Quy tắc so sánh}
+\label{sec:fair}
+
+\paragraph{Chỉ so chi phí khi mọi thuật toán đều phủ hết.}
+STC bỏ qua mọi khối $2 \times 2$ có chứa vật cản, nên có thể bỏ sót nhiều ô (Hình~\ref{fig:stcscale}, trái). Đường đi khi đó ngắn vì bỏ sót chứ không phải vì tốt. Do đó:
+\begin{itemize}
+  \item \emph{Độ phủ} được đo trên bản đồ gốc (tỉ lệ 1).
+  \item \emph{Chi phí} được đo sau khi chia mỗi ô thành $2 \times 2$ ô (tỉ lệ 2). Khi đó STC cũng phủ hết (Hình~\ref{fig:stcscale}, phải).
+\end{itemize}
+Bản đồ nào có một thuật toán không phủ hết thì bị loại khỏi phần so sánh chi phí của mọi thuật toán.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{example_stc}
+  \caption{Cùng một bản đồ, cùng thuật toán STC. Trái: bản đồ gốc, các ô màu hồng bị bỏ sót. Phải: mỗi ô được chia thành $2 \times 2$ ô, STC phủ hết. Đoạn chấm là đường quay về ô xuất phát, không được tính.}
+  \label{fig:stcscale}
+\end{figure}
+
+\paragraph{Mỗi bản đồ là một mẫu.}
+Mỗi thuật toán chạy từ cùng 10 ô xuất phát (seed cố định) trên mỗi bản đồ, rồi lấy trung bình thành một giá trị. Không cần lặp lại 30 lần vì cả bảy bản cài đặt đều tất định: cùng đầu vào luôn cho cùng một đường đi.
+
+\paragraph{Kiểm định thống kê.}
+Kết luận ``A tốt hơn B'' dùng kiểm định Wilcoxon signed-rank \cite{wilcoxon1945} trên các cặp giá trị đo ở cùng một bản đồ. Vì có 12 cặp được kiểm định, giá trị $p$ được nhân với 12 (hiệu chỉnh Bonferroni). Khác biệt có ý nghĩa khi $p < 0.05$.
+
+\paragraph{Đo thời gian và bộ nhớ.}
+Thời gian chạy là thời gian của cả lời gọi hàm, gồm cả bước tự kiểm tra đường đi bên trong một số bản cài đặt (khoảng 40--50\,\% thời gian của STC, dưới 10\,\% của \BA{}). Khi đo theo kích thước (Mục~\ref{sec:scaling}), mỗi phép đo dưới 1\,s được lặp 5 lần và lấy trung vị. Bộ nhớ đỉnh là lượng bộ nhớ động lớn nhất mà thuật toán cấp phát.
+
+% =====================================================================================================
+\section{So sánh ba thuật toán}
+\label{sec:compare}
+Bảng~\ref{tab:main} ghi kết quả trên hai loại bản đồ chính là phòng và mê cung. Vì các bản đồ có kích thước khác nhau, các giá trị được chia cho số ô: $L/(N-1) = 1.15$ nghĩa là đi thừa 15\,\%; $E/N$ là chi phí trên mỗi ô, càng thấp càng tốt.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả trên bản đồ phòng và mê cung. Độ phủ đo trên bản đồ gốc; các cột còn lại đo ở tỉ lệ 2, nơi mọi thuật toán đều phủ 100\,\%. Thời gian chạy tính bằng ms trên 100\,000 ô.}
+\label{tab:main}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Thuật toán & Độ phủ (\%) & $L/(N-1)$ & Quay/100 ô & Overlap (\%) & $E/N$ & Thời gian chạy \\
+\midrule
+\multicolumn{7}{l}{\emph{Phòng (7 bản đồ)}} \\
+\rows{main_room}
+\midrule
+\multicolumn{7}{l}{\emph{Mê cung (7 bản đồ)}} \\
+\rows{main_maze}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Độ phủ trên bản đồ gốc}
+\label{sec:coverage}
+
+\begin{table}[htbp]
+\centering
+\caption{Độ phủ trung bình (\%) trên 26 bản đồ gốc, theo loại bản đồ}
+\label{tab:coverage}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+Thuật toán & Phòng & Mê cung & Thành phố & Kho hàng & Văn phòng & Ngẫu nhiên \\
+\midrule
+\rows{coverage}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Wavefront, \BA{} và DFS phủ 100\,\% trên cả 26 bản đồ gốc (Bảng~\ref{tab:coverage}). STC chỉ phủ từ \kq{coverage}{1.3}\,\% (ngẫu nhiên) đến \kq{coverage}{81.4}\,\% (thành phố). Trên bản đồ phòng, cửa chỉ rộng 1 ô nên khối $2 \times 2$ tại cửa luôn chạm tường, và STC không ra khỏi được phòng xuất phát. Nếu ô xuất phát nằm trong khối có vật cản, STC không bắt đầu được và được tính là phủ 0\,\%.
+
+\subsection{Chi phí khi mọi thuật toán đều phủ hết}
+\label{sec:cost}
+% Hai số phủ của Paris lấy từ results/benchmark/cost.csv, không có trong bảng nào.
+Ở tỉ lệ 2, chỉ \BA{} trên \texttt{Paris\_1\_256} không phủ hết: độ phủ là 98.2\,\% từ chín ô xuất phát và 11.1\,\% từ ô còn lại. Bản đồ này bị loại, nên phần so sánh chi phí dùng 25 bản đồ (Bảng~\ref{tab:cost}, Hình~\ref{fig:cost}).
+
+\begin{table}[htbp]
+\centering
+\caption{Chi phí trên 25 bản đồ ở tỉ lệ 2 (trung bình $\pm$ khoảng tin cậy 95\,\%). Thời gian chạy: ms trên 100\,000 ô; bộ nhớ đỉnh: byte trên mỗi ô.}
+\label{tab:cost}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Thuật toán & $L/(N-1)$ & Quay/100 ô & Overlap (\%) & $E/N$ & Thời gian chạy & Bộ nhớ đỉnh \\
+\midrule
+\rows{cost}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{cost_time}
+  \caption{Chi phí trung bình trên mỗi ô, $E/N$, theo loại bản đồ. Cột có gạch chéo là bản cải tiến.}
+  \label{fig:cost}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{STC-Opt có chi phí thấp nhất}, $E/N =$ \kq{cost}{1.25}, vì không đi lại ô nào và quay ít nhất (\kq{cost}{12.26} lần trên 100 ô).
+  \item \textbf{Wavefront và \BA{} dài hơn vì đi lại ô cũ}: overlap là \kq{cost}{7.78}\,\% và \kq{cost}{20.75}\,\%, trong khi STC là 0\,\%.
+  \item \textbf{\BA{} kém trên bản đồ kho hàng}: quay \kq{turns_by_type}{38.37} lần trên 100 ô, so với \kq{turns_by_type}{5.59} lần của Wavefront (Bảng~\ref{tab:bytype}). Tập so sánh chỉ có một bản đồ loại này, nên đây là một ví dụ, không phải kết luận thống kê.
+\end{itemize}
+
+\subsection{Kiểm định thống kê}
+\label{sec:wilcoxon}
+Cách đọc Bảng~\ref{tab:wilcoxon}: ở dòng đầu, chi phí của STC thấp hơn Wavefront \kq{wilcoxon}{10.2}\,\% (trung vị), và thấp hơn trên cả 25 bản đồ.
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh A với B trên 25 bản đồ. $\Delta$: trung vị của $(A - B)/B$, dấu âm nghĩa là A thấp hơn (tốt hơn). $A < B$: số bản đồ mà A thấp hơn B. $p$: kiểm định Wilcoxon signed-rank, đã nhân 12.}
+\label{tab:wilcoxon}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Chi phí $E$} & \multicolumn{3}{c}{Số lần quay} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+A & B & $\Delta$ (\%) & $A < B$ & $p$ & $\Delta$ (\%) & $A < B$ & $p$ \\
+\midrule
+\rows{wilcoxon}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{STC có chi phí thấp hơn Wavefront và \BA{}} ($p < 0.001$), ở cả bản gốc và bản Opt.
+  \item \textbf{Về số lần quay, chưa thể nói STC tốt hơn \BA{}} ở bản gốc ($p =$ \kq{wilcoxon}{0.705}). Ở bản Opt, STC-Opt quay ít hơn \BA{}-Opt \kq{wilcoxon}{21.1}\,\%.
+  \item \textbf{Wavefront có chi phí thấp hơn \BA{}} \kq{wilcoxon}{4.6}\,\% ở bản gốc nhờ đi ngắn hơn, dù quay nhiều hơn \kq{wilcoxon}{12.1}\,\% ($p =$ \kq{wilcoxon}{0.009}). Ở bản Opt, không phát hiện khác biệt ($p =$ \kq{wilcoxon}{1.000}).
+  \item \textbf{Cả ba thuật toán đều tốt hơn baseline DFS}, từ \kq{wilcoxon}{38.2}\,\% đến \kq{wilcoxon}{47.3}\,\%.
+\end{itemize}
+
+\paragraph{Kết luận có phụ thuộc vào $\lambda$ không?}
+\label{sec:lambda}
+Thứ hạng được tính lại với $\lambda = 0$, 1, 2 và 5 (Bảng~\ref{tab:lambda}). STC-Opt và STC luôn đứng đầu, \BA{} và DFS luôn đứng cuối; chỉ thứ tự giữa Wavefront, Wavefront-Opt và \BA{}-Opt thay đổi.
+
+\subsection{Ảnh hưởng của độ phân giải}
+\label{sec:resolution}
+Năm bản đồ phòng và mê cung được chạy lại ở năm tỉ lệ (Bảng~\ref{tab:resolution}). Tỉ lệ 0.5 là hạ độ phân giải: gộp $2 \times 2$ ô thành một và chỉ giữ phần liên thông lớn nhất. Tỉ lệ 2, 3, 4 là tăng độ phân giải: chia nhỏ mỗi ô. Phụ lục~\ref{app:extra} có bảng đầy đủ.
+
+\begin{table}[htbp]
+\centering
+\caption{Độ phủ và chi phí ở năm tỉ lệ (dấu --: có lần chạy không phủ hết)}
+\label{tab:resolution}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Thuật toán & 0.5 & 1 & 2 & 3 & 4 \\
+\midrule
+\multicolumn{6}{l}{\emph{Độ phủ (\%)}} \\
+\rows{resolution_coverage}
+\midrule
+\multicolumn{6}{l}{\emph{Chi phí $E/N$}} \\
+\rows{resolution_time}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{STC chỉ phủ hết ở tỉ lệ 2 và 4.} Ở tỉ lệ 3, biên vật cản lại cắt ngang khối $2 \times 2$ nên độ phủ còn \kq{resolution_coverage}{80.3}\,\%.
+  \item \textbf{Ô càng nhỏ, ba thuật toán càng gần nhau.} Từ tỉ lệ 1 đến 4, $E/N$ của \BA{} giảm từ \kq{resolution_time}{1.98} xuống \kq{resolution_time}{1.20}, của Wavefront từ \kq{resolution_time}{1.84} xuống \kq{resolution_time}{1.21}.
+\end{itemize}
+Các giá trị $E/N$ chỉ nên so sánh trong cùng một cột, vì một bước ở tỉ lệ 4 ngắn hơn một bước ở tỉ lệ 1.
+
+% =====================================================================================================
 \section{So với kết quả trong paper}
+\label{sec:paper}
+% Phần của từng thuật toán. Số liệu chung nằm ở Bảng tab:cost.
 \todo{Số liệu paper báo cáo, số liệu của nhóm, giải thích chênh lệch (bản đồ khác, mô hình robot khác).}
 
+% =====================================================================================================
 % MỤC 3.2 ĐIỂM 4: đồ thị log-log runtime so với lý thuyết; profiling phần tốn thời gian nhất
 \section{Thời gian chạy theo kích thước}
-% Nguồn: results/stc_scaling.csv, results/ba_star_scaling.csv
+\label{sec:scaling}
+Ba bản đồ được phóng to dần đến khoảng 1 triệu ô tự do. Nếu thời gian chạy có dạng $T(N) = c \cdot N^{k}$ thì trên đồ thị log--log các điểm nằm trên đường thẳng có hệ số góc $k$: $k = 1$ là tuyến tính, $k = 2$ là bậc hai. Kết quả nằm ở Hình~\ref{fig:scaling} và Bảng~\ref{tab:scaling}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{scaling}
+  \caption{Thời gian chạy (trên) và bộ nhớ đỉnh (dưới) theo số ô tự do $N$, thang log--log. Đường chấm có số mũ 1, dùng làm mốc tuyến tính. Nét đứt là bản cải tiến.}
+  \label{fig:scaling}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Số mũ $k$ của thời gian chạy và của bộ nhớ (sáu cột đầu), và thời gian chạy ở $N$ lớn nhất (ba cột cuối). Trống: \texttt{empty-32-32}, $N =$ \kq{scaling_n}{1\,048\,576}; phòng: \texttt{room-64-64-16}, $N =$ \kq{scaling_n}{933\,376}; mê cung: \texttt{maze-128-128-10}, $N =$ \kq{scaling_n}{948\,352}.}
+\label{tab:scaling}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Số mũ, thời gian} & \multicolumn{3}{c}{Số mũ, bộ nhớ} & \multicolumn{3}{c}{Thời gian (ms)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung \\
+\midrule
+\rows{scaling}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item STC, Wavefront và \BA{} chạy gần tuyến tính: số mũ từ \kq{scaling}{0.97} đến \kq{scaling}{1.23}.
+  \item STC-Opt tăng nhanh hơn, số mũ từ \kq{scaling}{1.46} đến \kq{scaling}{1.65}. Ở khoảng 1 triệu ô trên bản đồ trống, STC-Opt mất \kq{scaling}{12\,494}\,ms, còn STC mất \kq{scaling}{24}\,ms.
+  \item Bộ nhớ của mọi thuật toán tăng gần tuyến tính.
+\end{itemize}
+\todo{Từng thuật toán: so số mũ đo được với độ phức tạp ở Chương~\ref{ch:analysis}, giải thích nếu lệch.}
+
+% =====================================================================================================
+% Từ đây đến hết mục Ablation: phần của từng thuật toán.
+\section{Profiling}
+\label{sec:profiling}
+% Nguồn: results/stc_profiling.csv; cột search_ms, motion_ms trong results/ba_star_scaling.csv
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.75\textwidth]{fig3_loglog_scaling}
   \caption{STC: thời gian chạy và profiling}
 \end{figure}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.75\textwidth]{ba_star_scaling}
-  \caption{\BA: thời gian chạy theo số ô, thang log--log}
-\end{figure}
-
-\todo{Hình log--log của Wavefront.}
-
-\todo{So số mũ đo được với độ phức tạp ở Chương~\ref{ch:analysis}, giải thích nếu lệch.}
-
-\section{Profiling}
-% Nguồn: results/stc_profiling.csv; cột search_ms, motion_ms trong results/ba_star_scaling.csv
+% Hình ba_star_scaling chưa có trên main; thêm lại khi có tệp, nếu không sẽ lỗi biên dịch.
 Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\%$ ($4.56$\,ms).
 \todo{Pha tốn thời gian nhất của Wavefront và \BA.}
 
@@ -86,13 +351,46 @@ Wavefront & Loại sóng; độ nhạy \texttt{turn\_weight} & \todo{} \\
 % Nguồn BA*: results/ba_star_ablation.csv (các dòng BA*-Paper, BA*+PathCost, BA*-Paper-EW)
 \todo{Bảng hoặc hình cho từng lựa chọn, kèm nhận xét khi nào không có lợi.}
 
+% =====================================================================================================
 % MỤC 3.2 ĐIỂM 6: so với lời giải tối ưu hoặc lower bound trên instance nhỏ
 \section{Optimality gap}
-
+\label{sec:gap}
 \begin{equation}
-  \mathrm{gap} = \frac{\text{giá trị thuật toán} - \mathrm{OPT}}{\mathrm{OPT}} \times 100\%
+  \mathrm{gap} = \frac{\text{giá trị thuật toán} - \mathrm{OPT}}{\mathrm{OPT}} \times 100\,\%
 \end{equation}
 
+\subsection{So với đường đi tối ưu}
+\label{sec:gappath}
+OPT được tính bằng thuật toán Dijkstra. Mỗi trạng thái gồm tập ô đã phủ, ô hiện tại và hướng đang đi; mỗi bước tốn $1 + 2 \times (\text{số lần quay})$. Số trạng thái tăng theo $2^{n}$ với $n$ là số ô, nên cách này chỉ dùng được cho bản đồ tối đa 16 ô. Mười ba bản đồ nhỏ được chia thành hai nhóm theo bề rộng lối đi (Bảng~\ref{tab:gap}).
+
+\begin{table}[htbp]
+\centering
+\caption{Khoảng cách đến lời giải tối ưu, trung bình trên các lần chạy phủ hết. Số lần quay tối ưu có thể bằng 0 nên cột này ghi hiệu số thay vì tỉ lệ.}
+\label{tab:gap}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+ & & & & \multicolumn{2}{c}{Gap chi phí $E$ (\%)} \\
+\cmidrule(lr){5-6}
+Thuật toán & Phủ hết & Gap độ dài (\%) & Số lần quay $-$ OPT & Trung bình & Lớn nhất \\
+\midrule
+\multicolumn{6}{l}{\emph{Lối đi rộng 2 ô (7 bản đồ)}} \\
+\rows{optimal_2-wide}
+\midrule
+\multicolumn{6}{l}{\emph{Có lối đi hoặc cửa rộng 1 ô (6 bản đồ)}} \\
+\rows{optimal_1-wide}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{STC gần tối ưu khi phủ được}: độ dài bằng tối ưu, chi phí chỉ cao hơn khoảng \kq{optimal_2-wide}{3.9}\,\%. Khi có lối đi rộng 1 ô, STC không phủ hết được lần nào.
+  \item \textbf{Wavefront ổn định trên cả hai nhóm}: gap chi phí trung bình của hai bản là \kq{optimal_1-wide}{9.5}--\kq{optimal_2-wide}{14.6}\,\%.
+  \item \textbf{\BA{} có gap lớn nhất ở nhóm lối đi rộng 2 ô}: trung bình \kq{optimal_2-wide}{57.7}\,\%, lớn nhất \kq{optimal_2-wide}{133}\,\%.
+\end{itemize}
+Không lần chạy nào tốt hơn OPT, đúng như mong đợi.
+
+% Phần của STC
 \subsection{STC: số lần quay}
 % Nguồn: results/stc_optimality_gap.csv
 $\mathrm{OPT}$ là số lần quay ít nhất trong tất cả các cây khung trên $G_c$, tìm bằng bộ giải nhánh cận chính xác (\texttt{solve\_exact\_min\_turns\_stc}) với cận dưới cục bộ theo mặt nạ 4 bit.
@@ -116,20 +414,12 @@ Instance & $V$ & OPT & STC-DFS (gap) & STC-BFS (gap) & STC-Opt (gap) \\
 \end{tabular}
 \end{table}
 
-\subsection{\BA{} và Wavefront: độ dài đường đi}
-% Nguồn: results/ba_star_optimality_gap.csv
-\todo{OPT là đường ngắn nhất đi qua mọi ô, tìm bằng BFS trên trạng thái (ô hiện tại, tập ô đã đi).}
-
-\begin{table}[htbp]
-\centering
-\caption{Optimality gap về độ dài}
-\begin{tabular}{lrrrrr}
-\toprule
-Instance & OPT & Wavefront & \BA & Gap Wavefront (\%) & Gap \BA{} (\%) \\
-\midrule
-\todo{tên} & & & & & \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\todo{Nhận xét: gap lớn ở instance nào, nguyên nhân.}
+% =====================================================================================================
+\section{Tóm tắt kết quả}
+\label{sec:summary}
+\begin{itemize}
+  \item Khi mọi thuật toán đều phủ hết, STC-Opt có chi phí thấp nhất và quay ít nhất trên cả 25 bản đồ.
+  \item Cả ba bản cải tiến đều giảm số lần quay so với bản gốc: STC-Opt \kq{improved}{27.6}\,\%, Wavefront-Opt \kq{improved}{22.5}\,\%, \BA{}-Opt \kq{improved}{4.9}\,\% (Mục~\ref{sec:improved}).
+  \item Trên bản đồ gốc có tường hoặc cửa dày 1 ô, STC bỏ sót phần lớn bản đồ, còn Wavefront và \BA{}-Opt luôn phủ hết.
+  \item Wavefront-Opt và \BA{}-Opt có chi phí tương đương, nhưng Wavefront-Opt chạy nhanh hơn khoảng ba lần.
+\end{itemize}
