@@ -11,7 +11,7 @@ Thành viên & Mã nguồn & Báo cáo & Video & Đóng góp (\%) \\
 \todo{tên} & \todo{} & \todo{} & \todo{} & \\
 \todo{tên} & \todo{} & \todo{} & \todo{} & \\
 \todo{tên} & \todo{} & \todo{} & \todo{} & \\
-\todo{tên} & \todo{} & \todo{} & \todo{} & \\
+\todo{tên} & Kiểm thử chung, bản đồ, benchmark, thống kê và đồ thị, demo & Chương~\ref{ch:experiments} (trừ các mục riêng của từng thuật toán); Mục~\ref{sec:framework}; Phụ lục~\ref{app:reproduce}, \ref{app:extra} & \todo{} & \todo{} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -19,7 +19,78 @@ Thành viên & Mã nguồn & Báo cáo & Video & Đóng góp (\%) \\
 \todo{Xác nhận: mọi thành viên đồng ý với bảng trên.}
 
 \chapter{Tái lập kết quả}
-\todo{Link repo, commit nộp bài, lệnh build, lệnh chạy test, lệnh sinh bảng và hình, seed.}
+\label{app:reproduce}
+Mã nguồn: \url{https://github.com/ngocnhi030402/AdvancedAlgo_Topic6_CCPP}, commit nộp bài: \todo{mã commit}. Cần trình biên dịch C++17, CMake, và Python 3.10 trở lên để sinh bảng và đồ thị.
+
+\paragraph{Biên dịch và kiểm thử.}
+\begin{verbatim}
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+\end{verbatim}
+
+\paragraph{Chạy benchmark và sinh số liệu của báo cáo.}
+Toàn bộ mất khoảng một đến hai phút trên máy ở Bảng~\ref{tab:machine}. \texttt{summarize.py} cập nhật các bảng và đồ thị của Chương~\ref{ch:experiments}, đồng thời liệt kê những con số trong câu văn không còn khớp với bảng. \texttt{draw\_examples.py} vẽ lại các hình minh hoạ.
+\begin{verbatim}
+./build/run_experiments
+pip install -r requirements.txt
+python scripts/summarize.py
+python scripts/draw_examples.py
+\end{verbatim}
+
+\paragraph{Seed và tham số.}
+Mọi thiết lập nằm trong \texttt{experiments/config.txt}: 10 ô xuất phát mỗi bản đồ (seed 2026), bản đồ tự sinh dùng seed 1--5, các tỉ lệ và bản đồ của từng thí nghiệm. Khi chạy lại, chỉ thời gian chạy khác nhau giữa các máy; mọi metric khác giữ nguyên.
+
+\todo{Lệnh chạy lại kết quả riêng của từng thuật toán, nếu có}
+
+\chapter{Số liệu bổ sung của benchmark}
+\label{app:extra}
+
+\begin{table}[htbp]
+\centering
+\caption{Chi phí $E/N$ và số lần quay trên 100 ô ở tỉ lệ 2, theo loại bản đồ (trong ngoặc: số bản đồ)}
+\label{tab:bytype}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Thuật toán & Phòng (7) & Mê cung (7) & Kho hàng (1) & Văn phòng (5) & Ngẫu nhiên (5) \\
+\midrule
+\multicolumn{6}{l}{\emph{Chi phí $E/N$}} \\
+\rows{time_by_type}
+\midrule
+\multicolumn{6}{l}{\emph{Số lần quay trên 100 ô}} \\
+\rows{turns_by_type}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Thứ hạng theo $E = L + \lambda \cdot \Turns$ trung bình trên 25 bản đồ, tốt nhất đứng trước}
+\label{tab:lambda}
+\footnotesize
+\begin{tabular}{rl}
+\toprule
+$\lambda$ & Thứ hạng \\
+\midrule
+\rows{ranking}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả trên năm bản đồ phòng và mê cung ở năm tỉ lệ (dấu --: có lần chạy không phủ hết). Thời gian: thời gian chạy, ms trên 100\,000 ô.}
+\label{tab:resolutionfull}
+\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{rlrrrrrr}
+\toprule
+Tỉ lệ & Thuật toán & Độ phủ (\%) & $L/(N-1)$ & Quay/100 ô & Overlap (\%) & $E/N$ & Thời gian \\
+\midrule
+\rows{resolution}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \chapter{Khai báo sử dụng công cụ AI}
 \begin{table}[htbp]
@@ -29,10 +100,27 @@ Thành viên & Mã nguồn & Báo cáo & Video & Đóng góp (\%) \\
 \toprule
 Công cụ & Phạm vi sử dụng & Nhóm đã kiểm chứng bằng cách nào \\
 \midrule
-\todo{} & \todo{} & \todo{} \\
+Claude Code (Anthropic) & Phần benchmark: hỗ trợ viết mã đo, sinh bản đồ, tính tối ưu, kiểm thử, script thống kê và đồ thị; hỗ trợ soạn thảo các mục báo cáo tương ứng & Toàn bộ kiểm thử đạt; 31 lỗi được cố ý cài vào mã và bộ kiểm thử phát hiện cả 31; 168 đường đi được đếm lại bằng một chương trình viết riêng, không có sai khác; không lần chạy nào tốt hơn lời giải tối ưu. \todo{thành viên phụ trách xác nhận đã đọc và giải thích được mã} \\
+\todo{các phần khác} & \todo{} & \todo{} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \chapter{Nguồn mã và dữ liệu}
-\todo{Bản đồ MovingAI \cite{sturtevant2012benchmarks}; mã tham khảo từ repo khác (nếu có) và phần đã sửa đổi.}
+\label{app:sources}
+\begin{table}[htbp]
+\centering
+\caption{Dữ liệu và thư viện lấy từ bên ngoài}
+\small
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+Nguồn & Nội dung & Cách sử dụng \\
+\midrule
+MovingAI, MAPF benchmark \cite{stern2019mapf,sturtevant2012benchmarks} & 14 bản đồ trong \texttt{maps/dev} và \texttt{maps/benchmark}, giấy phép ODC-By & Giữ nguyên, không sửa \\
+GoogleTest 1.15.2 & Thư viện kiểm thử C++ & Tải về khi biên dịch, không sửa \\
+numpy, pandas, scipy, matplotlib & Thư viện Python & Tính bảng, kiểm định thống kê và vẽ đồ thị \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mã của benchmark được viết riêng cho bài này, không sao chép từ repo khác. \todo{Từng thuật toán: bản đồ, mã tham khảo từ nguồn khác (nếu có) và phần đã sửa đổi}

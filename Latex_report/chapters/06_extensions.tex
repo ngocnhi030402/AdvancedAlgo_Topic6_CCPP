@@ -1,5 +1,6 @@
 % RUBRIC: Mở rộng / cải tiến (+1 bonus): cần có cơ sở, phân tích VÀ thực nghiệm chứng minh
 \chapter{Mở rộng và cải tiến}
+\label{ch:extensions}
 
 \section{STC-Opt}
 \textbf{Ý tưởng:} Với mặt nạ cạnh cây $(N_M, E_M, S_M, W_M) \in \{0,1\}^4$ tại mỗi mega-cell $M \in V_c$, số lần quay $90^\circ$ xảy ra tại 4 ô con của $M$ thỏa công thức cục bộ chính xác:
@@ -50,20 +51,30 @@ clutter 10\%  & & & & \\
 \end{table}
 
 \section{Kiểm định thống kê}
+\label{sec:improved}
+Bảng~\ref{tab:improved} lấy từ benchmark chung (Mục~\ref{sec:fair}): mỗi bản cải tiến được so với bản gốc của nó trên cùng 25 bản đồ.
+
+% Cập nhật bằng scripts/summarize.py, xem đầu chapters/05_experiments.tex.
 \begin{table}[htbp]
 \centering
-\caption{Kiểm định Wilcoxon signed-rank, bản cải tiến so với bản gốc}
+\caption{Bản cải tiến so với bản gốc: số bản đồ mà bản cải tiến thấp hơn / bằng / cao hơn, mức thay đổi trung bình ($\pm$ khoảng tin cậy 95\,\%; dấu âm là giảm) và $p$ của kiểm định Wilcoxon signed-rank (đã nhân 12)}
+\label{tab:improved}
 \small
 \begin{tabular}{llrrr}
 \toprule
-So sánh & Metric & Thắng/Hoà/Thua & Thay đổi TB (\%) & $p$ \\
+Bản cải tiến & Metric & Thấp hơn/Bằng/Cao hơn & Thay đổi (\%) & $p$ \\
 \midrule
-STC-Opt và STC-DFS   & Số lần quay & 49/4/0 & $-20.59\%$ & $5.331 \times 10^{-10}$ \\
-Wavefront-Opt và Wavefront & Số lần quay & & & \\
-\BA-Opt và \BA-Paper & Độ dài      & & & \\
-\BA-Opt và \BA-Paper & Số lần quay & & & \\
+\rows{improved}
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Kết luận về ý nghĩa thống kê và mức cải thiện thực tế.}
+% Phần của STC
+Trên bộ thực nghiệm riêng của STC, STC-Opt giảm số lần quay so với STC-DFS trung bình $20.59\%$ (thấp hơn/bằng/cao hơn: 49/4/0, $p = 5.331 \times 10^{-10}$).
+
+Cả ba bản cải tiến đều giảm số lần quay một cách có ý nghĩa thống kê ($p < 0.001$), nhưng lợi ích về chi phí $E$ (Bảng~\ref{tab:wilcoxon}) khác nhau:
+\begin{itemize}
+  \item \textbf{STC-Opt}: số lần quay giảm \kq{improved}{27.6}\,\%, chi phí giảm \kq{wilcoxon}{4.7}\,\%. Chi phí giảm ít hơn vì các lần quay chỉ chiếm khoảng một phần tư chi phí của STC.
+  \item \textbf{Wavefront-Opt}: số lần quay giảm \kq{improved}{22.5}\,\% nhưng đường đi dài thêm \kq{improved}{6.5}\,\%, nên không phát hiện khác biệt về chi phí ($p =$ \kq{wilcoxon}{1.000}).
+  \item \textbf{\BA{}-Opt}: số lần quay giảm \kq{improved}{4.9}\,\%, độ dài giảm \kq{improved}{4.6}\,\%, chi phí giảm \kq{wilcoxon}{3.9}\,\%. Bản này còn phủ hết \texttt{Paris\_1\_256}, nơi bản gốc bỏ sót.
+\end{itemize}
