@@ -2,23 +2,25 @@
 //
 //   ./build/demo stc maps/dev/maze-32-32-4.map      the map as it is
 //   ./build/demo stc maps/dev/maze-32-32-4.map 2    every cell split into 2 x 2 cells
+//   ./build/demo stc maps/dev/maze-32-32-4.map 2 path.csv    also write the path, one "row,column" per line
 #include "ccpp/planners.h"
 
 #include <exception>
+#include <fstream>
 #include <iostream>
 
 using namespace ccpp;
 
 int main(int argc, char** argv) {
-    const PlannerInfo* planner = argc == 3 || argc == 4 ? find_planner(argv[1]) : nullptr;
+    const PlannerInfo* planner = argc >= 3 && argc <= 5 ? find_planner(argv[1]) : nullptr;
     if (!planner) {
-        std::cerr << "usage: demo ALGORITHM MAP_FILE [SCALE], algorithms:";
+        std::cerr << "usage: demo ALGORITHM MAP_FILE [SCALE [PATH_FILE]], algorithms:";
         for (const PlannerInfo& p : all_planners()) std::cerr << ' ' << p.name;
         std::cerr << '\n';
         return 2;
     }
     try {
-        const Grid grid = upscale(Grid::load_movingai_map(argv[2]), argc == 4 ? std::stoi(argv[3]) : 1);
+        const Grid grid = upscale(Grid::load_movingai_map(argv[2]), argc >= 4 ? std::stoi(argv[3]) : 1);
         const Cell start = find_largest_free_mega_start(grid); // STC needs a free 2x2 block
         const CoverageResult result = planner->fn(grid, start);
         if (result.path.empty()) {
@@ -29,6 +31,11 @@ int main(int argc, char** argv) {
         if (m.invalid_moves > 0 || result.path.front() != start) {
             std::cout << "INVALID PATH: " << m.invalid_moves << " invalid moves, or wrong first cell\n";
             return 1;
+        }
+
+        if (argc == 5) {
+            std::ofstream out(argv[4]);
+            for (const Cell& c : result.path) out << c.r << ',' << c.c << '\n';
         }
 
         // '@' = obstacle, '.' = covered, 'x' = missed, ' ' = cannot be reached from the start

@@ -68,7 +68,6 @@ CoverageResult plan_naive_dfs(const Grid& grid, const Cell& start) {
     std::vector<Cell> stack{start};
     path.push_back(start);
     visited[grid.index(start)] = 1;
-    size_t last_new = 0; // index in path of the last first-time visit
 
     while (!stack.empty()) {
         const Cell cur = stack.back();
@@ -79,7 +78,6 @@ CoverageResult plan_naive_dfs(const Grid& grid, const Cell& start) {
             visited[grid.index(next)] = 1;
             stack.push_back(next);
             path.push_back(next);
-            last_new = path.size() - 1;
             moved = true;
             break;
         }
@@ -88,7 +86,6 @@ CoverageResult plan_naive_dfs(const Grid& grid, const Cell& start) {
             if (!stack.empty()) path.push_back(stack.back());
         }
     }
-    path.resize(last_new + 1); // drop the final walk back: it covers nothing new
     result.success = true;
     return result;
 }
