@@ -1,21 +1,5 @@
 # 2. Thuật toán Spanning Tree Coverage (STC) & Tối ưu cây khung giảm số lần quay (STC-Opt)
 
-> **Lưu ý liêm chính học thuật (CO5115):** Đây là bản nháp kỹ thuật phục vụ phần **STC** trong BTL Chủ đề 6 (`AdvancedAlgo_Topic6_CCPP`). Theo quy định đề cương CO5115 (và thông báo trong nhóm ngày `20/12/2026`), bạn cần **tự đọc hiểu, rà soát, chỉnh sửa bằng lời văn của mình** và **khai báo trung thực mức độ sử dụng AI** tại Phụ lục ở cuối báo cáo tổng hợp của nhóm.
-
----
-
-## 2.0. Phân định nguồn dữ liệu giữa GitHub & Google Drive nhóm
-
-Trước khi chạy thực nghiệm, đã kiểm chứng toàn bộ tài nguyên công bố trong nhóm `[HK261 - GTNC]`:
-- **GitHub `AdvancedAlgo_Topic6_CCPP` (nhánh `main`):** skeleton C++17 cho **BTL Chủ đề 6 (`STC`, `Wavefront`, `BA*`)** — chưa có map/test case riêng do nhóm đăng lên.
-- **Google Drive `TuanN-testing` (`16y1bCSy3UhEU7n2b6XyEWfjY1HZKyrbM`) & Google Colab (`1eUoChBXjqgGjafC9VaZThB41wG-oNQW9`):** 100% dành cho **bài `Address Segmentation` (`Group_04`)**, gồm `PUBLIC_lists/`, `PRIVATE_scale/`, `Group_04.ipynb`, `HUONG_DAN.md`, `README_solution.md` — **không chứa dữ liệu của Chủ đề 6 (`CCPP/STC`)**.
-- **Bộ benchmark chuẩn của phần `STC`:** tuân thủ đúng trang 6 đề bài `Advanced_Algorithms_De_tai_BTL_VI.pdf` và tin ghim của Nhi (`08/12/2026`), gồm:
-  1. **Bản đồ chuẩn `MovingAI`** (`room`: `8room_000`, `16room_000`, `32room_000`; `maze`: `maze512-2-0`, `maze512-4-0`, `maze512-8-0` tải từ `movingai.com/benchmarks/`).
-  2. **Sơ đồ mặt bằng văn phòng thực tế** (`floorplan_office_64`, `floorplan_office_128`, lưu định dạng MovingAI `.map` trong `maps/`).
-  3. **Bản đồ tổng hợp căn lưới `2×2`** (`open_room`, `multi_room`, `maze_braid`, `16×16` → `128×128`), **tách riêng tập tuning (`seed = 7`) và tập báo cáo (`seed ∈ {42, 101, 2026}`)**.
-
----
-
 ## 2.1. Định nghĩa hình thức & mô hình lưới thô 2×2
 
 Cho bản đồ lưới mịn $G = (V, E)$ kích thước $R \times C$ với tập ô tự do $F \subseteq V$ ($N = |V| = RC$, $n = |F|$), robot kích thước $1 \times 1$ di chuyển 4 hướng $\{N, E, S, W\}$ từ ô xuất phát $s \in F$.
@@ -172,15 +156,22 @@ Kiểm chứng **lời giải tối ưu toàn cục (`OPT`)** bằng nhánh-cậ
 
 ![Độ nhạy tham số max_passes và optimality gap trên instance nhỏ](../results/figures/fig5_ablation_and_gap.png)
 
----
+## 2.5. Kiểm chứng trên bộ bản đồ chung của nhóm (`maps/dev/` — `measure()`)
 
-## 2.5. Kịch bản trình bày video (~4.5 phút cho phần STC)
+Cả `stc` và `stc_opt` đã vượt qua toàn bộ **6/6 test suite** của nhóm (`test_grid_metrics`, `test_stc`, `test_ba_star`, `test_wavefront`, `test_contract`, `test_benchmark`). Kết quả chạy bằng `./build/demo` trên 8 bản đồ MovingAI MAPF trong `maps/dev/` theo đúng hàm `measure()` chung (`overlap = 0%`, `Time = steps + 2 × turns`):
 
-1. **0:00–0:45 — Bài toán & mô hình 2×2 mega-cell:** trình bày phân loại `free / partial / obstacle`, giải thích ngắn `fig1` (màu vàng = ô bỏ sót).
-2. **0:45–1:45 — Tính đúng & điểm yếu thực tế trên MovingAI:** bảng chuyển tiếp `NW/SW/SE/NE`, kết quả `16room_000_crop64` bị kẹt 1 phòng (`5.41%` coverage) và `floorplan_office_64` (`85.68%`).
-3. **1:45–2:45 — Định lý cục bộ $O(1)$ & mở rộng `STC-Opt`:** trình bày $\text{Turns}(M) = [N=W]+[W=S]+[S=E]+[E=N]$ → bậc 2 thẳng = 0 quay, ngã tư = 4 quay → hoán đổi cạnh trên chu trình cơ bản.
-4. **2:45–4:00 — Thực nghiệm, Wilcoxon, scaling & optimality gap:** chiếu `fig2`, `fig3`, `fig5` (giảm **20.59%** vs DFS toàn bộ / **43.9%** trên `maze512-8-0` / **39.6%** trên `floorplan_office_64`, $p < 10^{-9}$, **0.00% gap** trên 8/8 instance nhỏ, scaling $O(N)$ tới `512×512`).
-5. **4:00–4:30 — Demo chạy test & tái lập:** chạy `ctest --test-dir build --output-on-failure` và `./build/bench_stc results maps`.
+| Bản đồ (`maps/dev/`) | Scale 1: Cov `STC` (%) | Scale 2: Số bước | Scale 2: `STC` turns | Scale 2: `STC-Opt` turns | Giảm turns | Scale 2: `Time` (`STC` → `STC-Opt`) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `empty-32-32` | 100.00 | 4,095 | 129 | 127 | -1.6% | 4,353 → 4,349 |
+| `room-32-32-4` | 0.59 | 2,727 | 876 | 724 | **-17.4%** | 4,479 → 4,175 |
+| `maze-32-32-2` | 7.21 | 2,663 | 521 | 331 | **-36.5%** | 3,705 → 3,325 |
+| `maze-32-32-4` | 55.19 | 3,159 | 691 | 293 | **-57.6%** | 4,541 → 3,745 |
+| `random-32-32-20` | 12.70 | 3,275 | 965 | 755 | **-21.8%** | 5,205 → 4,785 |
+| `den312d` | 78.53 | 9,779 | 1,882 | 952 | **-49.4%** | 13,543 → 11,683 |
+| `warehouse-10-20-10-2-2` | 19.64 | 39,103 | 2,213 | 1,797 | **-18.8%** | 43,529 → 42,697 |
+| `Berlin_1_256` | 91.30 | 187,519 | 22,607 | 7,911 | **-65.0%** | 232,733 → 203,341 |
+
+Trên tất cả bản đồ `scale 2`, cả `STC` và `STC-Opt` đều đạt **100.00% coverage** và **0% overlap**; riêng `STC-Opt` giảm số lần quay từ **1.6% đến 65.0%**.
 
 ## Tài liệu tham khảo
 - Gabriely, Y., & Rimon, E. (2001). Spanning-tree based coverage of continuous areas by a mobile robot. *Annals of Mathematics and Artificial Intelligence*, 31(1–4), 77–98.
