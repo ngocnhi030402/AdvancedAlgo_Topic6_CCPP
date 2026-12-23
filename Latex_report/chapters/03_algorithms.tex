@@ -6,21 +6,43 @@
 \todo{C++17; lớp lưới, metric và kiểu kết quả dùng chung cho cả ba thuật toán. Nêu rõ phần tự viết và phần lấy từ nguồn khác.}
 
 \section{STC}
-\todo{Gom khối $2 \times 2$, dựng cây khung, đi vòng quanh cây.}
+Spanning Tree Coverage (STC)~\cite{gabriely2001stc} gom lưới mịn $G$ kích thước $R \times C$ thành lưới thô gồm các khối $2 \times 2$ (\emph{mega-cell}) $M_{i,j} = \{NW=(2i,2j),\, NE=(2i,2j+1),\, SW=(2i+1,2j),\, SE=(2i+1,2j+1)\}$ với $0 \le i < \lfloor R/2 \rfloor$, $0 \le j < \lfloor C/2 \rfloor$. Mỗi mega-cell được phân loại thành:
+\begin{itemize}
+  \item \textbf{Free mega-cell} ($V_{\mathrm{free}}$): cả 4 ô con đều tự do.
+  \item \textbf{Partial mega-cell} ($V_{\mathrm{part}}$): có cả ô tự do (1--3) và vật cản (1--3); bị STC cổ điển loại bỏ cùng phần hàng/cột lẻ nếu có.
+  \item \textbf{Obstacle mega-cell}: cả 4 ô con đều bị chiếm.
+\end{itemize}
+Gọi $G_c = (V_c, E_c)$ là thành phần liên thông 4 hướng gồm các free mega-cell đến được từ mega-cell chứa $s$, với $K = |V_c| \le N/4$. Sau khi dựng một cây khung $T = (V_c, E_T)$ trên $G_c$, robot lần theo biên trái của cây (chế độ \texttt{CCW}) hoặc biên phải (chế độ \texttt{CW}) qua bảng chuyển tiếp cục bộ $O(1)$: tại \texttt{NW} kiểm tra cạnh \texttt{W} (sang $M_W.\mathrm{NE}$, ngược lại xuống \texttt{SW}); tại \texttt{SW} kiểm tra cạnh \texttt{S} (sang $M_S.\mathrm{NW}$, ngược lại sang \texttt{SE}); tại \texttt{SE} kiểm tra cạnh \texttt{E} (sang $M_E.\mathrm{SW}$, ngược lại lên \texttt{NE}); tại \texttt{NE} kiểm tra cạnh \texttt{N} (sang $M_N.\mathrm{SE}$, ngược lại về \texttt{NW}).
 
 \begin{algorithm}[htbp]
-\caption{STC}
+\caption{STC (cài đặt lặp, không đệ quy)}
 \begin{algorithmic}[1]
-\Require Lưới $G$, ô xuất phát $s$
-\Ensure Đường đi $P$
-\State \todo{các bước}
+\Require Lưới $G$, ô xuất phát $s$, chiến lược dựng cây \texttt{strategy}
+\Ensure Đường đi phủ $P$ và thống kê lưới thô
+\State Phân hoạch $G$ thành các khối $2\times 2$ để xây dựng $G_c = (V_c, E_c)$
+\If{$s$ không hợp lệ hoặc mega-cell chứa $s \notin V_{\mathrm{free}}$}
+    \State \Return thất bại
+\EndIf
+\State Dựng cây khung $T$ trên thành phần liên thông $V_c$ bằng ngăn xếp/hàng đợi lặp; lưu bitmask 4 bit $(N,E,S,W)$ tại mỗi đỉnh
+\State $u \gets s$, $P \gets [\,]$
+\For{$t = 1$ \textbf{to} $4|V_c|$}
+    \State Thêm $u$ vào $P$
+    \State Chuyển $u$ sang ô con kế tiếp theo bảng biên cục bộ $O(1)$ dựa trên bitmask cạnh cây của mega-cell chứa $u$
+\EndFor
+\If{\texttt{return\_to\_start} \textbf{and} $u = s$}
+    \State Thêm $s$ vào cuối $P$
+\EndIf
 \State \Return $P$
 \end{algorithmic}
 \end{algorithm}
 
-\todo{Hình minh họa cây khung và đường đi.}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig1_stc_path_demo}
+  \caption{Đường đi STC-DFS và STC-Opt trên bản đồ MovingAI (\texttt{16room\_000}, \texttt{maze512-8-0}) và sơ đồ mặt bằng văn phòng; vùng màu vàng là ô tự do bị bỏ sót do partial mega-cell.}
+\end{figure}
 
-\todo{Lựa chọn thiết kế và cấu trúc dữ liệu: dùng gì, vì sao.}
+\textbf{Lựa chọn thiết kế và cấu trúc dữ liệu:} Toàn bộ lưới thô lưu bằng mảng phẳng \texttt{std::vector<uint8\_t>} (\texttt{mega\_free}, \texttt{reachable}, \texttt{tree\_adj}) thay vì danh sách kề động, giảm chi phí cấp phát và tăng locality bộ nhớ. Mỗi đỉnh cây khung chỉ cần 4 bit cho 4 cạnh $(N,E,S,W)$. Quá trình dựng cây dùng ngăn xếp tường minh (\texttt{DFS}, \texttt{H-Bias}, \texttt{V-Bias}, \texttt{AUTO\_STRAIGHT}) hoặc hàng đợi (\texttt{BFS}) để tránh tràn stack trên bản đồ lớn ($512\times 512$ trở lên).
 
 \section{Wavefront}
 \todo{BFS từ đích để gán khoảng cách, rồi đi sang ô kề chưa đi có điểm cao nhất; khi kẹt thì BFS tới ô chưa phủ gần nhất.}
