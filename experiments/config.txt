@@ -1,0 +1,22 @@
+# Settings of ./build/run_experiments. One per line: a name, then its values.
+
+start_cells        10       # per map, the same cells for every algorithm
+start_seed         2026
+timing_repeats     5        # experiment "scaling": the median is reported
+
+# The maps of the comparison (experiments "cost" and "coverage"): files of maps/benchmark, by type,
+# and for every seed one generated room, maze, office and random map.
+room               room-64-64-8 room-64-64-16
+maze               maze-128-128-2 maze-128-128-10
+city               Paris_1_256
+warehouse          warehouse-10-20-10-2-1
+map_seeds          1 2 3 4 5
+
+# 0.5 = lower resolution, 2 x 2 cells become one; 2 = higher resolution, every cell becomes 2 x 2.
+# Only maps that keep most of their floor at 0.5 (maps/README.md).
+resolution_scales  0.5 1 2 3 4
+resolution_maps    room-64-64-8 room-64-64-16 maze-128-128-10 gen-room-64-64-10-s1 gen-maze-65-65-3-s1
+
+# Scales 2, 4, 8, ... up to this many free cells.
+scaling_maps       empty-32-32 room-64-64-16 maze-128-128-10
+scaling_max_cells  1100000

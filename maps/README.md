@@ -25,3 +25,34 @@ Moving AI Lab MAPF benchmark, unchanged (https://movingai.com/benchmarks/mapf/in
 | `den312d` | 65 × 81 | 2 445 | video game level |
 | `warehouse-10-20-10-2-2` | 170 × 84 | 9 776 | warehouse: long aisles between shelves |
 | `Berlin_1_256` | 256 × 256 | 47 540 | city streets (curved and slanted obstacles) |
+
+## `maps/benchmark/`: the final comparison only, do not tune an algorithm on these
+Same source and license as `maps/dev/`, unchanged.
+
+| Map | Width × height | Free cells | Terrain |
+|---|---|---|---|
+| `room-64-64-8` | 64 × 64 | 3 232 | small rooms with 1-cell doors |
+| `room-64-64-16` | 64 × 64 | 3 646 | larger rooms with 1-cell doors |
+| `maze-128-128-2` | 128 × 128 | 10 858 | maze, corridors 2 cells wide |
+| `maze-128-128-10` | 128 × 128 | 14 818 | maze, corridors 10 cells wide |
+| `warehouse-10-20-10-2-1` | 161 × 63 | 5 699 | warehouse: long aisles between shelves |
+| `Paris_1_256` | 256 × 256 | 47 240 | city streets |
+
+The comparison also uses 20 generated maps (`include/ccpp/mapgen.h`), seeds 1 to 5 of each: rooms of
+10 cells, mazes with corridors of 3 cells, office floors, and 20 % random obstacles.
+
+### Resolution
+
+The room and maze maps are 64 or 128 cells wide instead of the 512 × 512 of `maps/movingai/`. The
+`resolution` experiment also halves them: 2 × 2 cells become one, blocked if at least half of it was.
+Share of the floor that is still connected afterwards:
+
+| Map | At scale 0.5 |
+|---|---|
+| `room-64-64-8`, `room-64-64-16`, generated room | 79 %, 68 %, 88 % |
+| `maze-128-128-10`, generated maze | 90 %, 72 % |
+| `maze-128-128-2` (corridors of 2 cells) | 1 %: left out |
+| generated office | 15 %: left out |
+
+Lower than 0.5 is not possible: 1-cell walls are then less than half of a cell and disappear. If a cell
+were blocked as soon as any part of it is, the 1-cell doors would close (1 to 5 % of a room map is left).

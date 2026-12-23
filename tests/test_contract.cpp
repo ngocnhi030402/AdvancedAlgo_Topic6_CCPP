@@ -16,18 +16,15 @@ struct Case {
     Grid grid;
 };
 
-const std::vector<Case>& cases() {
-    static const std::vector<Case> all = [] {
-        std::vector<Case> v = {
-            {"single_cell", Grid(1, 1)},
-            {"corridor_1x9", Grid(1, 9)},
-            {"open_odd_7x9", Grid(7, 9)},
-            {"pillar_ring", Grid::from_ascii({".....", ".@@@.", ".@@@.", "....."})},
-        };
-        for (const char* map : {"room-32-32-4", "maze-32-32-2", "random-32-32-20", "den312d", "Berlin_1_256"})
-            v.push_back({map, Grid::load_movingai_map(std::string(CCPP_MAPS_DIR) + "/dev/" + map + ".map")});
-        return v;
-    }();
+std::vector<Case> cases() {
+    std::vector<Case> all = {
+        {"single_cell", Grid(1, 1)},
+        {"corridor_1x9", Grid(1, 9)},
+        {"open_odd_7x9", Grid(7, 9)},
+        {"pillar_ring", Grid::from_ascii({".....", ".@@@.", ".@@@.", "....."})},
+    };
+    for (const char* map : {"room-32-32-4", "maze-32-32-2", "random-32-32-20", "den312d", "Berlin_1_256"})
+        all.push_back({map, Grid::load_movingai_map(std::string(CCPP_MAPS_DIR) + "/dev/" + map + ".map")});
     return all;
 }
 

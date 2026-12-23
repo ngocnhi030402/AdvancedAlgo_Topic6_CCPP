@@ -29,6 +29,7 @@ Without Ninja: `-G "MinGW Makefiles"` on Windows, no `-G` on Linux and macOS.
 ```bash
 ./build/demo stc maps/dev/room-32-32-4.map      # ./build/demo alone lists all algorithms
 ./build/demo stc maps/dev/room-32-32-4.map 2    # the same map, every cell split into 2 x 2 cells
+./build/demo stc maps/dev/room-32-32-4.map 2 path.csv    # also write the path, to draw or animate it
 ```
 
 It draws the map (`x` = missed cell), checks the path and prints the metrics below.
@@ -51,17 +52,43 @@ Same map, same start cell, and one function, `measure()` in `planners.h`, for ev
   `room-32-32-4`. A short path that skips cells is not a good path, so steps, turns and time are
   compared at scale 2, where STC covers 100 % too, and only on maps that everyone covers completely.
   The original maps compare coverage.
+- Every algorithm is deterministic and runs until it is done, without a time limit. So a run is not
+  repeated with other seeds: the samples are the maps, with 10 start cells each. "A is better than B"
+  needs a Wilcoxon signed-rank test over the maps.
 - One turn = 2 steps is an assumption: with the robot of TMSTC\* (Lu et al. 2023: 0.5 m/s, 0.6 m/s²,
   0.8 rad/s, 0.5 m cells) a 90° turn takes as long as 1.4 to 2.8 steps.
 
 ## Change or add an algorithm
 
-- The demo and `test_contract` run every algorithm listed in `src/planners.cpp`. A new
+- The demo, `test_contract` and the benchmark run every algorithm listed in `src/planners.cpp`. A new
   algorithm or variant needs one line there and nothing else.
 - The rules for the returned path are in `include/ccpp/planners.h`; `test_contract` checks them. For one
   algorithm only: `./build/test_contract --gtest_filter="*/wavefront*"`.
-- Develop and tune on `maps/dev/` (list and sources in `maps/README.md`). The final comparison uses
-  other maps.
+- Develop and tune on `maps/dev/`, never on `maps/benchmark/` (`maps/README.md`).
+
+## Benchmark of all algorithms
+
+```bash
+./build/run_experiments          # 1 to 2 minutes, writes results/benchmark/*.csv
+pip install -r requirements.txt  # numpy, pandas, scipy, matplotlib
+python scripts/summarize.py      # prints the main table, writes the tables and figures of the report
+python scripts/draw_examples.py  # pictures for the report: paths, maps
+```
+
+`summarize.py` also lists the numbers in the text of the report that no longer match its tables; the remarks
+around them must be read again.
+
+| Experiment | Question | Maps |
+|---|---|---|
+| `cost` | Who needs fewer steps, turns, time? (main result) | 26 maps at scale 2, 10 start cells each |
+| `coverage` | How much of the original maps is covered? | the same 26 maps as they are |
+| `resolution` | What changes with larger or smaller cells? | 5 of these maps (room, maze) at scales 0.5, 1, 2, 3, 4 |
+| `optimal` | How far from the exact optimum? | 13 maps of at most 16 cells |
+| `scaling` | How do runtime and memory grow? | 3 maps, up to 1 million cells |
+
+Maps, seeds and scales are set in `experiments/config.txt`. Run only some of the experiments with
+`./build/run_experiments cost optimal`. The 26 maps are never used to develop
+or tune an algorithm (`maps/README.md`).
 
 ## Reproduce the STC results
 
@@ -69,5 +96,6 @@ This overwrites the files in `results/`. Only the runtimes differ from one compu
 
 ```bash
 ./build/bench_stc results maps
-python scripts/plot_stc_results.py results    # needs numpy, scipy, matplotlib
+python scripts/plot_stc_results.py results
+python scripts/animate_stc.py results          # animated paths (GIF)
 ```
