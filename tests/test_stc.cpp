@@ -158,10 +158,8 @@ static void test_downsample_floorplan_and_movingai_roundtrip() {
 }
 
 static void test_stc_opt_and_exact_solver() {
-    // 2x2 mega-cell (4x4 fine) open grid: unique minimum is 8? Check!
-    // Path around a 4x4 square or U-shape tree of 4 mega-cells:
-    // U-tree: 2 leaves (4 turns) + 2 bends (4 turns) = 8 turns!
-    // Wait: a 2x2 grid has 4 vertices, every spanning tree is a path of 4 vertices -> 2 leaves + 2 bends -> 8 turns!
+    // 2x2 mega-cell (4x4 fine) open grid: every spanning tree is a 4-vertex path
+    // with 2 leaves (2 turns each) and 2 bends (2 turns each) = 8 turns total.
     Grid g22(4, 4, 0);
     bool proven = false;
     size_t explored = 0;

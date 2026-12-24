@@ -103,9 +103,8 @@ struct RootedTree {
     }
 };
 
-// Re-root the subtree starting at `child` so `new_parent` becomes its parent?
-// Simpler & guaranteed consistent: rebuild parent/depth/parent_dir after an accepted swap.
-// Only accepted swaps trigger rebuild; evaluation uses existing parent/depth arrays in O(depth).
+// Rebuild parent/depth/parent_dir after each accepted swap to keep LCA traversal consistent.
+// Candidate evaluation reads the existing arrays in O(cycle_length).
 struct CandidateEdge {
     int u;
     int v;
@@ -416,7 +415,7 @@ size_t solve_exact_min_turns_stc(const Grid& grid, const Cell& start,
     std::vector<int> uf_parent(static_cast<size_t>(V));
     for (int i = 0; i < V; ++i) uf_parent[static_cast<size_t>(i)] = i;
 
-    // Precompute edge-level suffix bitmasks? Easy to update rem_mask incrementally on undo.
+    // Update rem_mask incrementally on backtracking instead of precomputing suffix arrays.
     auto uf_find = [&](int x) {
         while (uf_parent[static_cast<size_t>(x)] != x) {
             x = uf_parent[static_cast<size_t>(x)];
