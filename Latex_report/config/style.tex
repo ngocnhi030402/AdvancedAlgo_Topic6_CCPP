@@ -1,0 +1,48 @@
+% ĐỊNH DẠNG: lề, giãn dòng, màu, tiêu đề, header/footer, chú thích, khung mã lệnh.
+% main.tex nạp file này sau các gói khác, vì hyperref phải được nạp cuối cùng.
+
+% ---- Trang giấy
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.3cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{fancyvrb}
+\usepackage{titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+% ---- Màu
+\definecolor{hcmutblue}{HTML}{0B3C8C}
+\definecolor{accent}{HTML}{1E88E5}
+\definecolor{midgray}{HTML}{8A94A6}
+\hypersetup{colorlinks=true,linkcolor=hcmutblue,citecolor=accent,urlcolor=accent}
+
+% ---- Tiêu đề: chương có gạch chân xanh, mục màu xanh
+\titleformat{\chapter}{\Large\bfseries\color{hcmutblue}}{\chaptertitlename~\thechapter}{0.8em}{}[\vspace{-0.6em}\textcolor{hcmutblue}{\rule{\linewidth}{0.8pt}}]
+\titleformat{\section}{\large\bfseries\color{hcmutblue}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{1.0em}
+\setcounter{tocdepth}{2}
+
+% ---- Header, footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{midgray}\CourseCode{} -- \CourseName}
+\fancyhead[R]{\small\color{midgray}\GroupID{} -- \ReportShortTitle}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\assignpagestyle{\chapter}{fancy} % trang đầu chương cũng có header
+
+% ---- Chú thích, danh sách, bảng
+\captionsetup{font=small,labelfont={bf,color=hcmutblue},format=hang}
+\captionsetup[table]{position=top}
+\setlist{nosep,leftmargin=1.5em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.25}
+
+% ---- Mã lệnh: mọi \begin{verbatim} có khung
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{frame=single,rulecolor=\color{midgray},fontsize=\footnotesize,framesep=6pt}

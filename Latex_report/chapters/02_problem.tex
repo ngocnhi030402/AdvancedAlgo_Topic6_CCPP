@@ -1,5 +1,6 @@
 % MỤC 3.2 ĐIỂM 1: input, output, hàm mục tiêu, ràng buộc; độ khó kèm trích dẫn hoặc phác thảo quy dẫn
 \chapter{Phát biểu bài toán và độ khó}
+\label{ch:problem}
 
 \section{Input và output}
 \begin{definition}[Bài toán phủ trên lưới]
@@ -22,3 +23,10 @@
 \todo{Bài toán tổng quát là NP-hard \cite{arkin2000lawn}.}
 
 \todo{Phác thảo quy dẫn từ chu trình Hamilton trên đồ thị lưới: lưới có $n$ ô có tour phủ dài đúng $n$ khi và chỉ khi có chu trình Hamilton.}
+
+\section{Thuật toán xấp xỉ}
+\label{sec:approximation}
+% ĐỀ, CHỦ ĐỀ 6: "milling/lawn mowing NP-hard và ý tưởng xấp xỉ (Arkin et al. 2000)"
+\todo{Ý tưởng thuật toán xấp xỉ cho milling và lawn mowing \cite{arkin2000lawn}, và cho số lần quay \cite{arkin2005turns}.}
+
+Trong ba thuật toán của báo cáo, \textbf{Wavefront} có cận xấp xỉ về độ dài: đường đi dài không quá $\lceil \log_2 n \rceil + 1$ lần đường phủ ngắn nhất, với $n$ là số ô đến được từ $s$ (Định lý~\ref{thm:wavefront-ratio}). \todo{Đảm bảo về độ dài của STC và \BA.}

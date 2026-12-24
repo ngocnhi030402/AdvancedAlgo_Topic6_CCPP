@@ -100,6 +100,15 @@ python scripts/plot_stc_results.py results
 python scripts/animate_stc.py results          # animated paths (GIF)
 ```
 
+## Reproduce the Wavefront results
+
+This overwrites `results/wavefront_*`. Only the runtimes differ from one computer to another.
+
+```bash
+./build/bench_wavefront results maps
+python scripts/plot_wavefront_results.py results    # tables (wavefront_summary.md) and figures of the report
+```
+
 ## Reproduce the BA\* results
 
 This overwrites `results/ba_star_ablation.csv` and `results/ba_star_scaling.csv`, and prints their averages.
