@@ -58,7 +58,7 @@ Bản đồ được chia thành hai tập tách biệt:
   \item \textbf{Tập phát triển} (\texttt{maps/dev}, 8 bản đồ MovingAI): dùng để viết, thử và chỉnh tham số thuật toán.
   \item \textbf{Tập so sánh} (26 bản đồ, Bảng~\ref{tab:maps} và Hình~\ref{fig:maps}): chỉ dùng để báo cáo kết quả.
 \end{itemize}
-\todo{Từng thuật toán: tham số của bản Opt được chọn trên bản đồ nào}
+Với \textbf{STC-Opt}, các tham số (\texttt{max\_passes}, \texttt{multi\_init}) được kiểm tra trên tập tinh chỉnh riêng \texttt{seed = 7} (\texttt{tune\_open\_room\_64}, \texttt{tune\_multi\_room\_64}, \texttt{tune\_maze\_64}), tách biệt khỏi 26 bản đồ báo cáo. \todo{Wavefront và \BA{}: bản đồ chọn tham số.}
 
 \begin{table}[htbp]
 \centering
@@ -279,7 +279,12 @@ Các giá trị $E/N$ chỉ nên so sánh trong cùng một cột, vì một bư
 \section{So với kết quả trong paper}
 \label{sec:paper}
 % Phần của từng thuật toán. Số liệu chung nằm ở Bảng tab:cost.
-\todo{Số liệu paper báo cáo, số liệu của nhóm, giải thích chênh lệch (bản đồ khác, mô hình robot khác).}
+\paragraph{STC và TMSTC$^*$.}
+Theo Gabriely và Rimon~\cite{gabriely2001stc}, STC cổ điển chạy trong thời gian $O(N)$, phủ đúng một lần ($0\,\%$ overlap) mọi khối $2\times 2$ hoàn toàn trống liên thông với điểm xuất phát, và bỏ sót các khối chạm vật cản. Bản cài đặt của nhóm khớp đúng các tính chất này: trên cả 25 bản đồ tỉ lệ 2, STC đạt độ phủ $100\,\%$ và overlap $0\,\%$; còn trên bản đồ gốc có cửa rộng 1 ô, STC chỉ phủ $0.6\,\%$ (\texttt{room-32-32-4}).
+
+Với bài toán giảm số lần quay, Lu và cộng sự (TMSTC$^*$)~\cite{lu2023tmstc} chứng minh rằng việc xây dựng cây khung ưu tiên đoạn thẳng giảm mạnh số lần quay và thời gian hoàn thành (giữ nguyên độ dài đường đi trên lưới 4 hướng). Dù khác quy mô (TMSTC$^*$ xét bài toán nhiều robot và mô hình có gia tốc), cùng cấu hình robot ($\lambda \approx 2$), bản \textbf{STC-Opt} của nhóm giảm trung bình \kq{improved}{27.6}\,\% số lần quay và \kq{wilcoxon}{4.7}\,\% chi phí $E$ so với STC gốc trên 25 bản đồ chung ($p < 0.001$), giữ nguyên overlap $0\,\%$.
+
+\todo{Wavefront và \BA{}: so với số liệu paper.}
 
 % =====================================================================================================
 % MỤC 3.2 ĐIỂM 4: đồ thị log-log runtime so với lý thuyết; profiling phần tốn thời gian nhất
@@ -315,7 +320,7 @@ Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Tr�
   \item STC-Opt tăng nhanh hơn, số mũ từ \kq{scaling}{1.46} đến \kq{scaling}{1.65}. Ở khoảng 1 triệu ô trên bản đồ trống, STC-Opt mất \kq{scaling}{12\,494}\,ms, còn STC mất \kq{scaling}{24}\,ms.
   \item Bộ nhớ của mọi thuật toán tăng gần tuyến tính.
 \end{itemize}
-\todo{Từng thuật toán: so số mũ đo được với độ phức tạp ở Chương~\ref{ch:analysis}, giải thích nếu lệch.}
+\textbf{Đối chiếu với lý thuyết (STC và STC-Opt):} STC có số mũ thực nghiệm $1.06$--$1.08$, khớp sát lý thuyết $\Theta(N)$ (độ lệch nhỏ do cache L3 khi $N$ vượt vài trăm nghìn ô). Với \textbf{STC-Opt}, mỗi vòng lặp (\texttt{max\_passes}) duyệt tối đa $|E_c| - (K - 1) \le K$ cạnh ngoài cây và leo ngược về $\mathrm{LCA}(u,v)$ trên cây khung (độ sâu $h$), đồng thời mỗi phép hoán đổi được chấp nhận dựng lại mảng \texttt{parent/depth} trong $O(K)$. Do đó độ phức tạp trường hợp xấu nhất là $O(P \cdot K \cdot (h + s))$ (tới $O(P K^2)$ khi $h, s = O(K)$). Trên lưới 2D thực tế với $h \approx O(\sqrt{K})$ và số phép hoán đổi giảm mạnh sau 1--2 vòng đầu, thời gian chạy xấp xỉ $O(K^{1.5}) = O(N^{1.5})$, khớp trực tiếp với số mũ đo được $1.46$--$1.65$. \todo{Wavefront và \BA{}: giải thích số mũ đo được.}
 
 % =====================================================================================================
 % Từ đây đến hết mục Ablation: phần của từng thuật toán.
@@ -329,7 +334,7 @@ Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Tr�
 \end{figure}
 
 % Hình ba_star_scaling chưa có trên main; thêm lại khi có tệp, nếu không sẽ lỗi biên dịch.
-Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\%$ ($4.56$\,ms).
+Số liệu profiling riêng của STC (\texttt{results/stc\_profiling.csv} và hình trên) được đo trên máy \textbf{Intel Core i7-11800H (8C/16T), 15.8\,GB RAM, Windows 11, \texttt{g++ 13.2.0} (\texttt{-DCMAKE\_BUILD\_TYPE=Release})}, khác với máy trong Bảng~\ref{tab:machine} dùng cho benchmark chung. Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\,\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\,\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\,\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\,\%$ ($4.56$\,ms).
 \todo{Pha tốn thời gian nhất của Wavefront và \BA.}
 
 % MỤC 3.2 ĐIỂM 5: ít nhất một lựa chọn thiết kế, phân tích bằng ablation và độ nhạy tham số
@@ -398,18 +403,19 @@ $\mathrm{OPT}$ là số lần quay ít nhất trong tất cả các cây khung t
 \begin{table}[htbp]
 \centering
 \caption{Optimality gap về số lần quay của STC trên instance nhỏ (chứng minh tối ưu 8/8)}
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrr}
 \toprule
-Instance & $V$ & OPT & STC-DFS (gap) & STC-BFS (gap) & STC-Opt (gap) \\
+Instance & $V$ & OPT & STC-DFS & STC-BFS & STC-Opt \\
 \midrule
-\texttt{open\_2x2}            & 4  & 8  & 8 (0.00\%)  & 8 (0.00\%)   & 8 (0.00\%) \\
-\texttt{open\_2x3}            & 6  & 8  & 8 (0.00\%)  & 12 (50.00\%) & 8 (0.00\%) \\
-\texttt{open\_3x3}            & 9  & 12 & 14 (16.67\%) & 12 (0.00\%) & 12 (0.00\%) \\
-\texttt{obs\_3x3\_center}     & 8  & 10 & 10 (0.00\%) & 10 (0.00\%)  & 10 (0.00\%) \\
-\texttt{open\_3x4}            & 12 & 12 & 18 (50.00\%) & 16 (33.33\%) & 12 (0.00\%) \\
-\texttt{obs\_4x4\_two\_pillars} & 14 & 16 & 20 (25.00\%) & 20 (25.00\%) & 16 (0.00\%) \\
-\texttt{obs\_4x4\_u\_room}    & 14 & 12 & 18 (50.00\%) & 18 (50.00\%) & 12 (0.00\%) \\
-\texttt{open\_4x4}            & 16 & 16 & 18 (12.50\%) & 16 (0.00\%)  & 16 (0.00\%) \\
+\texttt{open\_2x2}              & 4  & 8  & 8 (0.00\,\%)   & 8 (0.00\,\%)   & 8 (0.00\,\%) \\
+\texttt{open\_2x3}              & 6  & 8  & 8 (0.00\,\%)   & 12 (50.00\,\%) & 8 (0.00\,\%) \\
+\texttt{open\_3x3}              & 9  & 12 & 14 (16.67\,\%) & 12 (0.00\,\%)  & 12 (0.00\,\%) \\
+\texttt{obs\_3x3\_center}       & 8  & 10 & 10 (0.00\,\%)  & 10 (0.00\,\%)  & 10 (0.00\,\%) \\
+\texttt{open\_3x4}              & 12 & 12 & 18 (50.00\,\%) & 16 (33.33\,\%) & 12 (0.00\,\%) \\
+\texttt{obs\_4x4\_two\_pillars} & 14 & 16 & 20 (25.00\,\%) & 20 (25.00\,\%) & 16 (0.00\,\%) \\
+\texttt{obs\_4x4\_u\_room}      & 14 & 12 & 18 (50.00\,\%) & 18 (50.00\,\%) & 12 (0.00\,\%) \\
+\texttt{open\_4x4}              & 16 & 16 & 18 (12.50\,\%) & 16 (0.00\,\%)  & 16 (0.00\,\%) \\
 \bottomrule
 \end{tabular}
 \end{table}
