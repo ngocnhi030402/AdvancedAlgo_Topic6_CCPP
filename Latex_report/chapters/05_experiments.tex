@@ -349,7 +349,7 @@ Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Tr�
   \item STC-Opt tăng nhanh hơn, số mũ từ \kq{scaling}{1.46} đến \kq{scaling}{1.65}. Ở khoảng 1 triệu ô trên bản đồ trống, STC-Opt mất \kq{scaling}{12\,494}\,ms, còn STC mất \kq{scaling}{24}\,ms.
   \item Bộ nhớ của mọi thuật toán tăng gần tuyến tính.
 \end{itemize}
-\textbf{Đối chiếu với lý thuyết (STC và STC-Opt):} STC có số mũ thực nghiệm $1.06$--$1.08$, khớp sát lý thuyết $\Theta(N)$ (độ lệch nhỏ do cache L3 khi $N$ vượt vài trăm nghìn ô). Với \textbf{STC-Opt}, mỗi vòng lặp (\texttt{max\_passes}) duyệt tối đa $|E_c| - (K - 1) \le K$ cạnh ngoài cây và leo ngược về $\mathrm{LCA}(u,v)$ trên cây khung (độ sâu $h$), đồng thời mỗi phép hoán đổi được chấp nhận dựng lại mảng \texttt{parent/depth} trong $O(K)$. Do đó độ phức tạp trường hợp xấu nhất là $O(P \cdot K \cdot (h + s))$ (tới $O(P K^2)$ khi $h, s = O(K)$). Trên lưới 2D thực tế với $h \approx O(\sqrt{K})$ và số phép hoán đổi giảm mạnh sau 1--2 vòng đầu, thời gian chạy xấp xỉ $O(K^{1.5}) = O(N^{1.5})$, khớp trực tiếp với số mũ đo được $1.46$--$1.65$.
+\textbf{Đối chiếu với lý thuyết (STC và STC-Opt):} STC có số mũ thực nghiệm $1.06$--$1.08$, khớp sát lý thuyết $\Theta(N)$ (độ lệch nhỏ do cache L3 khi $N$ vượt vài trăm nghìn ô). Với \textbf{STC-Opt}, mỗi vòng lặp (\texttt{max\_passes}) duyệt tối đa $|E_c| - (K - 1) \le K$ cạnh ngoài cây và leo ngược hai đầu mút về $\mathrm{LCA}(u,v)$ trên cây khung (độ dài chu trình cơ bản trung bình $\bar{c}$, trường hợp xấu nhất bị chặn bởi độ sâu cây $h$), đồng thời mỗi phép hoán đổi được chấp nhận dựng lại mảng \texttt{parent/depth} trong $O(K)$. Do đó độ phức tạp trường hợp xấu nhất là $O(P \cdot K \cdot (h + s))$ (tới $O(P K^2)$ khi $h, s = O(K)$). Khi đo trên lưới 2D, độ sâu cây $h$ thực chất tăng tuyến tính theo $K$ ($h = K - 1$ trên lưới trống, $h \approx 0.3K$ trên phòng), còn đại lượng tăng theo $\sqrt{K}$ là \textbf{độ dài chu trình trung bình} $\bar{c}$ ($\approx 2.6\sqrt{K}$ trên lưới trống và $0.4$--$0.5\sqrt{K}$ trên phòng, mê cung). Khi số vòng và số phép hoán đổi hội tụ nhanh sau 1--2 vòng đầu, chi phí thực tế xấp xỉ $O(K \cdot \bar{c}) \approx O(N^{1.5})$, gần với số mũ đo được $1.46$--$1.65$.
 
 \textbf{Đối chiếu với lý thuyết (Wavefront):} số mũ đo được từ \kq{scaling}{1.15} đến \kq{scaling}{1.23}, thấp hơn nhiều so với cận trên $O(N + n^{1.5} \log n)$ ở Chương~\ref{ch:analysis}. Lan sóng và quét chỉ tốn $O(n)$; cận trên lớn là do BFS thoát kẹt, nhưng thực tế ô chưa phủ thường nằm gần chỗ kẹt nên BFS này dừng sớm. Tuy vậy, thời gian không hẳn tuyến tính: trên \texttt{32room\_000}, số ô mà BFS thoát kẹt duyệt qua chia cho $n$ vẫn tăng từ $0.01$ ở cỡ $32 \times 32$ lên $3.39$ ở cỡ $512 \times 512$.
 
@@ -367,7 +367,7 @@ Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Tr�
 \end{figure}
 
 % Hình ba_star_scaling chưa có trên main; thêm lại khi có tệp, nếu không sẽ lỗi biên dịch.
-Số liệu profiling riêng của STC (\texttt{results/stc\_profiling.csv} và hình trên) được đo trên máy \textbf{Intel Core i7-11800H (8C/16T), 15.8\,GB RAM, Windows 11, \texttt{g++ 13.2.0} (\texttt{-DCMAKE\_BUILD\_TYPE=Release})}, khác với máy trong Bảng~\ref{tab:machine} dùng cho benchmark chung. Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\,\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\,\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\,\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\,\%$ ($4.56$\,ms).
+Số liệu profiling riêng của STC (\texttt{results/stc\_profiling.csv} và hình trên) được đo trên máy \textbf{Intel Core i7-11800H (8C/16T), 15.8\,GB RAM, Windows 11, \texttt{g++ 13.2.0} (Release)}, khác với máy trong Bảng~\ref{tab:machine} dùng cho benchmark chung. Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\,\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\,\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\,\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\,\%$ ($4.56$\,ms).
 
 \begin{figure}[htbp]
   \centering
@@ -398,7 +398,18 @@ Wavefront & Loại sóng: 4 hướng, 8 hướng, tắt sóng; độ nhạy \tex
 \end{table}
 
 % Nguồn BA*: results/ba_star_ablation.csv (các dòng BA*-Paper, BA*+PathCost, BA*-Paper-EW)
-\todo{STC, \BA{}: bảng hoặc hình cho từng lựa chọn, kèm nhận xét khi nào không có lợi.}
+\subsection{STC: chiến lược dựng cây khung}
+\label{sec:stc-ablation}
+Hình~\ref{fig:stc-ablation} so sánh số lần quay chuẩn hoá (so với \texttt{STC-DFS}) của 4 chiến lược dựng cây khung và \texttt{STC-Opt} trên 53 bản đồ (trung vị và IQR). Trên bản đồ phòng và sơ đồ mặt bằng rộng, ưu tiên đi thẳng (\texttt{AUTO\_STRAIGHT}) và \texttt{STC-Opt} giảm rõ nhất (còn $61$--$64\,\%$ số lần quay của \texttt{STC-DFS}), trong khi \texttt{STC-BFS} đôi khi quay nhiều hơn hẳn trên hành lang dài (như sơ đồ văn phòng, $\approx 143\,\%$) vì tạo nhiều nhánh ngắn ngang. Ngược lại, trên mê cung hẹp nhiều tường (ít cạnh ngoài cây để hoán đổi), khoảng cách giữa các chiến lược thu hẹp còn khoảng $86$--$93\,\%$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig2_turn_comparison}
+  \caption{So sánh số lần quay chuẩn hoá (\% so với STC-DFS) giữa các chiến lược dựng cây khung và STC-Opt (trung vị và IQR trên 53 bản đồ).}
+  \label{fig:stc-ablation}
+\end{figure}
+
+\todo{\BA{}: bảng hoặc hình cho từng lựa chọn, kèm nhận xét khi nào không có lợi.}
 
 \subsection{Wavefront: loại sóng}
 \label{sec:wavefront-ablation}
