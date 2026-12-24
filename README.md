@@ -109,3 +109,13 @@ This overwrites `results/wavefront_*`. Only the runtimes differ from one compute
 python scripts/plot_wavefront_results.py results    # tables (wavefront_summary.md) and figures of the report
 ```
 
+## Reproduce the BA\* results
+
+This overwrites `results/ba_star_ablation.csv` and `results/ba_star_scaling.csv`, and prints their averages.
+Only the runtimes differ from one computer to another.
+
+```bash
+./build/bench_ba_star
+./build/ba_star_demo_paths               # the paths to animate
+python scripts/animate_ba_star.py        # animated paths (GIF)
+```

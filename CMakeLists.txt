@@ -27,11 +27,15 @@ add_executable(demo experiments/make_demo.cpp)                  # one algorithm 
 add_executable(run_experiments experiments/run_experiments.cpp) # the benchmark of all algorithms
 add_executable(bench_stc experiments/bench_stc.cpp)             # the experiments of STC
 add_executable(bench_wavefront experiments/bench_wavefront.cpp) # the experiments of Wavefront
+add_executable(bench_ba_star experiments/bench_ba_star.cpp)     # the experiments of BA*
+add_executable(ba_star_demo_paths experiments/ba_star_demo_paths.cpp) # the paths animated by scripts/animate_ba_star.py
 target_link_libraries(demo PRIVATE ccpp_core)
 target_link_libraries(run_experiments PRIVATE ccpp_core)
 target_link_libraries(bench_stc PRIVATE ccpp_core)
 find_package(Threads REQUIRED)
 target_link_libraries(bench_wavefront PRIVATE ccpp_core Threads::Threads)
+target_link_libraries(bench_ba_star PRIVATE ccpp_core)
+target_link_libraries(ba_star_demo_paths PRIVATE ccpp_core)
 
 # ---- Tests: tests/NAME.cpp for every NAME. GoogleTest is downloaded the first time.
 include(FetchContent)
@@ -56,5 +60,8 @@ if(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.24) # there the description h
 endif()
 string(STRIP "${CPU}" CPU)
 cmake_host_system_information(RESULT RAM_MB QUERY TOTAL_PHYSICAL_MEMORY)
-target_compile_definitions(run_experiments PRIVATE CCPP_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
-    CCPP_MACHINE="${CPU}, ${RAM_MB} MB RAM, ${CMAKE_SYSTEM}, ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}, ${CMAKE_BUILD_TYPE} build")
+target_compile_definitions(run_experiments PRIVATE CCPP_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+foreach(name run_experiments bench_ba_star)
+    target_compile_definitions(${name} PRIVATE
+        CCPP_MACHINE="${CPU}, ${RAM_MB} MB RAM, ${CMAKE_SYSTEM}, ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}, ${CMAKE_BUILD_TYPE} build")
+endforeach()
