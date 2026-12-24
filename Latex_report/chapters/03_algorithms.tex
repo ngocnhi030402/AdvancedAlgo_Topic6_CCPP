@@ -1,6 +1,7 @@
 % RUBRIC: Phương pháp & cài đặt (10%): cài đúng, lõi tự viết, cấu trúc dữ liệu phù hợp
 % Bản cải tiến (STC-Opt, BA*-Opt) để ở chương Mở rộng.
 \chapter{Thuật toán}
+\label{ch:algorithms}
 
 \section{Khung cài đặt chung}
 \label{sec:framework}
@@ -65,21 +66,51 @@ Gọi $G_c = (V_c, E_c)$ là thành phần liên thông 4 hướng gồm các fr
 \textbf{Lựa chọn thiết kế và cấu trúc dữ liệu:} Toàn bộ lưới thô lưu bằng mảng phẳng \texttt{std::vector<uint8\_t>} (\texttt{mega\_free}, \texttt{reachable}, \texttt{tree\_adj}) thay vì danh sách kề động, giảm chi phí cấp phát và tăng locality bộ nhớ. Mỗi đỉnh cây khung chỉ cần 4 bit cho 4 cạnh $(N,E,S,W)$. Quá trình dựng cây dùng ngăn xếp tường minh (\texttt{DFS}, \texttt{H-Bias}, \texttt{V-Bias}, \texttt{AUTO\_STRAIGHT}) hoặc hàng đợi (\texttt{BFS}) để tránh tràn stack trên bản đồ lớn ($512\times 512$ trở lên).
 
 \section{Wavefront}
-\todo{BFS từ đích để gán khoảng cách, rồi đi sang ô kề chưa đi có điểm cao nhất; khi kẹt thì BFS tới ô chưa phủ gần nhất.}
+Ý tưởng của Zelinsky và cộng sự~\cite{zelinsky1993planning} là lan một ``sóng'' khoảng cách từ ô đích ra toàn bản đồ, rồi cho robot phủ các ô xa đích trước và lùi dần về gần đích. Bản cài đặt của nhóm gồm ba bước:
+\begin{enumerate}
+  \item \textbf{Lan sóng.} BFS từ ô đích $g$ gán cho mỗi ô $x$ số $D(x)$, là số bước ngắn nhất từ $x$ tới $g$. Nhóm chọn $g = s$.
+  \item \textbf{Quét.} Robot đi sang ô kề chưa phủ có điểm cao nhất. Nếu hoà thì chọn theo thứ tự Bắc, Đông, Nam, Tây.
+  \item \textbf{Thoát kẹt.} Khi mọi ô kề đều đã phủ, BFS từ ô hiện tại tìm ô chưa phủ gần nhất, robot đi tới đó rồi quay lại bước 2. Nếu có nhiều ô gần bằng nhau thì chọn ô có $D$ lớn nhất.
+\end{enumerate}
+Ý tưởng lan sóng là của bài báo. Việc đặt đích trùng ô xuất phát, thứ tự chọn khi hoà, cách thoát kẹt bằng BFS và hệ số phạt $w$ là lựa chọn của nhóm, nên đây không phải bản sao chính xác của thuật toán gốc.
 
 \begin{algorithm}[htbp]
 \caption{Wavefront}
 \begin{algorithmic}[1]
-\Require Lưới $G$, ô xuất phát $s$, ô đích $g$
-\Ensure Đường đi $P$
-\State \todo{các bước, gồm cả cách xử lý khi kẹt}
+\Require Lưới $G$, ô xuất phát $s$, ô đích $g$, hệ số phạt $w \ge 0$
+\Ensure Đường đi $P$ phủ mọi ô đến được từ $s$
+\State $D \gets$ khoảng cách BFS từ $g$ tới mọi ô \Comment{lan sóng}
+\State $P \gets [s]$, $M \gets \{s\}$, $x \gets s$ \Comment{$M$: các ô đã phủ}
+\State $m \gets$ (số ô có $D$ xác định) $-\,1$ \Comment{số ô còn phải phủ}
+\While{$m > 0$}
+    \State $Y \gets$ các ô tự do kề $x$ và không thuộc $M$
+    \If{$Y \neq \emptyset$} \Comment{quét}
+        \State $y \gets \arg\max_{y \in Y} \mathrm{score}(y)$; thêm $y$ vào $P$
+    \Else \Comment{kẹt}
+        \State $y \gets$ ô chưa phủ gần $x$ nhất, tìm bằng BFS
+        \State Nối đường ngắn nhất từ $x$ tới $y$ vào $P$
+    \EndIf
+    \State $M \gets M \cup \{y\}$, $x \gets y$, $m \gets m - 1$
+\EndWhile
 \State \Return $P$
 \end{algorithmic}
 \end{algorithm}
 
-\todo{Công thức điểm: $\mathrm{score}(y) = D(y) - w \cdot [\text{phải quay}]$, với $w$ là \texttt{turn\_weight}.}
+Điểm của ô kề $y$ là
+\begin{equation}
+  \mathrm{score}(y) = D(y) - w \cdot [\text{đi sang } y \text{ thì phải quay}],
+  \label{eq:wavefront-score}
+\end{equation}
+với $w$ là tham số \texttt{turn\_weight}. Bản Wavefront dùng $w = 0$; bản Wavefront-Opt ($w = 3$) được phân tích ở Chương~\ref{ch:extensions}. Hình~\ref{fig:wavefront-paths} cho thấy hai cách đi khác nhau.
 
-\todo{Lựa chọn thiết kế và cấu trúc dữ liệu: dùng gì, vì sao.}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{wavefront_paths}
+  \caption{Đường đi trên \texttt{floorplan\_office\_64}, chấm đen là ô xuất phát. Wavefront đi zíc-zắc theo các vòng sóng; Wavefront-Opt đi thẳng tới khi gặp vật cản hoặc ô đã phủ.}
+  \label{fig:wavefront-paths}
+\end{figure}
+
+\textbf{Lựa chọn thiết kế và cấu trúc dữ liệu:} Khoảng cách và trạng thái phủ lưu trong mảng phẳng, tra cứu $O(1)$. BFS lan sóng dùng hàng đợi FIFO. BFS thoát kẹt lan theo từng mức khoảng cách và dừng ở mức đầu tiên có ô chưa phủ; mảng đánh dấu của nó lưu số thứ tự lần gọi thay cho giá trị đúng/sai, nhờ đó không phải xoá lại toàn bộ mảng mỗi lần kẹt.
 
 \section{\BA}
 \todo{Quét zig-zag đến khi kẹt, chọn điểm quay lui, dùng \Astar{} đi tới đó qua các ô đã phủ.}

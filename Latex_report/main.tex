@@ -1,19 +1,21 @@
 % Bố cục theo mục 6.1 của đề. Ghi chú "MỤC 3.2 ĐIỂM k" và "RUBRIC" cho biết phần đó trả lời tiêu chí nào.
 % Biên dịch: latexmk -pdf main.tex   (pdfLaTeX, chạy được trên Overleaf)
-\documentclass[12pt,a4paper]{report}
+% Tên, MSHV, % đóng góp, số nhóm, giảng viên: config/metadata.tex. Lề, màu, header/footer: config/style.tex.
+\documentclass[11pt,a4paper]{report}
 
 \usepackage[T5]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[vietnamese]{babel}
 \usepackage{lmodern}
-\usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs,tabularx}
 \usepackage{xcolor}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
-\usepackage[hidelinks]{hyperref}
+
+\input{config/metadata}
+\input{config/style}
 
 % Hình lấy thẳng từ kết quả benchmark. Trên Overleaf: chép ảnh vào thư mục figures/.
 \graphicspath{{figures/}{../results/figures/}}
@@ -24,6 +26,7 @@
 \renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newtheorem{theorem}{Định lý}[chapter]
 \newtheorem{invariant}[theorem]{Bất biến}
+\newtheorem{lemma}[theorem]{Bổ đề}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Định nghĩa}
 
@@ -44,32 +47,16 @@
 
 \begin{document}
 
-\begin{titlepage}
-  \centering
-  {\large \todo{Trường, Khoa}\par}
-  \vspace{4cm}
-  {\Large Bài tập lớn môn Thuật toán nâng cao\par}
-  \vspace{1cm}
-  {\LARGE\bfseries Grid-based Complete Coverage Path Planning:\\[4pt] STC, Wavefront, \BA{} và giảm số lần quay\par}
-  \vspace{2cm}
-  {\large Chủ đề 6 -- Nhóm \todo{số nhóm}\par}
-  \vspace{1cm}
-  \begin{tabular}{lll}
-    \toprule
-    Họ tên & MSHV & Phần phụ trách \\
-    \midrule
-    \todo{tên} & \todo{mã} & STC \\
-    \todo{tên} & \todo{mã} & Wavefront \\
-    \todo{tên} & \todo{mã} & \BA{} \\
-    \todo{tên} & \todo{mã} & Benchmark, tích hợp \\
-    \bottomrule
-  \end{tabular}
-  \vfill
-  Giảng viên: \todo{tên giảng viên}\par
-  \todo{tháng, năm}
-\end{titlepage}
+\pagenumbering{roman}
+\hypersetup{pageanchor=false} % trang bìa không đánh số
+\input{frontmatter/titlepage}
+\hypersetup{pageanchor=true}
+
+\input{frontmatter/contributions}
 
 \tableofcontents
+\clearpage
+\pagenumbering{arabic}
 
 \input{chapters/01_introduction}
 \input{chapters/02_problem}
@@ -79,7 +66,7 @@
 \input{chapters/06_extensions}
 \input{chapters/07_conclusion}
 
-\bibliographystyle{plain}
+\bibliographystyle{IEEEtranN}
 \bibliography{refs}
 
 \appendix

@@ -21,16 +21,30 @@ Quy nạp theo số đỉnh $K$:
 \textbf{Khi nào bỏ sót ô:} Chỉ cần $1$ ô vật cản nằm trong khối $2 \times 2$, STC cổ điển loại bỏ cả $3$ ô tự do còn lại trong khối đó (\emph{partial mega-cell}). Tệ hơn, các cửa thông phòng rộng $1$ ô (như \texttt{room-32-32-4} và \texttt{16room\_000\_crop64}) cắt đứt tính liên thông của $G_c$, khiến STC cổ điển bị kẹt trong một phòng duy nhất (độ phủ lần lượt chỉ còn $0.59\%$ và $5.41\%$).
 
 \subsection{Wavefront}
+Gọi $F_s$ là tập ô tự do đến được từ $s$, $n = |F_s|$ và $M$ là tập ô đã phủ.
 \begin{invariant}
-\todo{Tập ô đã đi luôn liên thông.}
+Trước mỗi vòng lặp: $P$ là dãy bước hợp lệ trong $F_s$; $M$ đúng bằng tập ô xuất hiện trong $P$ (nên $M$ liên thông); và số ô còn phải phủ là $m = n - |M|$.
 \end{invariant}
-\todo{Điều kiện dừng: BFS không tìm được ô chưa phủ nào.}
+Ban đầu $P = [s]$, $M = \{s\}$, $m = n - 1$ nên bất biến đúng. Bước quét đi sang một ô kề, tự do, chưa phủ nên giữ bất biến. Ở bước thoát kẹt, BFS chỉ đi qua ô tự do và dừng ở mức khoảng cách đầu tiên có ô chưa phủ, nên mọi ô giữa đường đều đã phủ và chỉ ô cuối là mới.
+
+Điều kiện dừng: $m = 0$.
 \begin{theorem}
-\todo{Phủ mọi ô đến được từ $s$.}
+\label{thm:wavefront-complete}
+Wavefront dừng sau đúng $n - 1$ vòng lặp và phủ mọi ô đến được từ $s$, với mọi $w$ và mọi đích $g \in F_s$.
 \end{theorem}
 \begin{proof}
-\todo{chứng minh}
+Khi $m > 0$, trong $F_s$ còn ô chưa phủ. Vì $F_s$ liên thông nên BFS từ ô hiện tại luôn tìm được một ô như vậy, tức mỗi vòng lặp luôn thực hiện được. Mỗi vòng phủ thêm đúng một ô, nên $m$ về $0$ sau $n - 1$ vòng. Lập luận này không dùng tới công thức điểm.
 \end{proof}
+Hệ quả: $L = (n - 1) + (\text{số lượt đi lại ô cũ})$, nên overlap cho biết ngay đường đi dài hơn cận dưới $n - 1$ bao nhiêu.
+
+\begin{theorem}
+\label{thm:wavefront-ratio}
+Gọi $L^*$ là độ dài đường phủ ngắn nhất từ $s$. Khi đó $L \le (\lceil \log_2 n \rceil + 1)\, L^*$.
+\end{theorem}
+\begin{proof}
+Mỗi vòng lặp đi tới một ô chưa phủ \emph{gần nhất}: cách một bước khi quét, hoặc do BFS tìm ra khi kẹt. Vì vậy Wavefront là heuristic láng giềng gần nhất của bài toán người bán hàng trên $n$ ô, với khoảng cách là đường đi ngắn nhất trên lưới; $D$ và $w$ chỉ quyết định chọn ô nào khi có nhiều ô gần bằng nhau. Theo Rosenkrantz và cộng sự~\cite{rosenkrantz1977analysis}, chu trình của heuristic này dài không quá $\frac{1}{2}(\lceil \log_2 n \rceil + 1)$ lần chu trình tối ưu, với mọi cách chọn khi hoà. Chu trình tối ưu dài không quá $2L^*$ (đi hết đường phủ ngắn nhất rồi quay về $s$), còn $L$ không vượt quá chu trình của heuristic vì không tính đoạn quay về.
+\end{proof}
+Cận này khá lỏng: trên các bản đồ ở Bảng~\ref{tab:wavefront-resolution}, độ dài trung vị của Wavefront chỉ gấp $1.02$ đến $1.89$ lần cận dưới $n - 1$.
 
 \subsection{\BA}
 \begin{invariant}
@@ -49,7 +63,7 @@ Quy nạp theo số đỉnh $K$:
 Thuật toán & Phủ đủ (complete) & Tối ưu \\
 \midrule
 STC           & Chỉ trên $V_c$ (bỏ sót partial $2\times 2$); đủ 100\% trên bản đồ căn lưới $2\times 2$ (scale 2) & Tối ưu độ dài trên $V_c$ (overlap $=0\%$); không tối ưu số lần quay \\
-Wavefront     & \todo{} & \todo{} \\
+Wavefront     & Có, mọi ô đến được từ $s$ (Định lý~\ref{thm:wavefront-complete}) & Không tối ưu; độ dài xấp xỉ $O(\log n)$ (Định lý~\ref{thm:wavefront-ratio}); số lần quay không có đảm bảo \\
 \BA{}          & \todo{} & \todo{} \\
 \bottomrule
 \end{tabularx}
@@ -69,7 +83,13 @@ Với $N = RC$ ô lưới mịn và $K = |V_c| \le N/4$, $|E_c| \le 2K$:
 Tổng độ phức tạp trường hợp xấu nhất: $\Theta(N)$ thời gian và $\Theta(N)$ bộ nhớ.
 
 \subsection{Wavefront}
-\todo{BFS ban đầu, chi phí mỗi bước, chi phí mỗi lần kẹt.}
+Gọi $k_i$ là số bước của lần thoát kẹt thứ $i$, $1 \le i \le B$.
+\begin{itemize}
+  \item \emph{Khởi tạo mảng và lan sóng}: $O(N)$ để cấp phát, $O(n)$ cho BFS vì mỗi ô vào hàng đợi đúng một lần.
+  \item \emph{Quét}: mỗi bước xét 4 ô kề, $O(1)$; tổng cộng $O(n)$.
+  \item \emph{Một lần thoát kẹt}: BFS chỉ mở rộng các ô cách không quá $k_i - 1$ bước. Trên lưới có không quá $2k_i^2$ ô như vậy, nên chi phí là $O(\min(n, k_i^2))$.
+\end{itemize}
+Vì $\min(n, 2k_i^2) \le \sqrt{2n}\, k_i$ và $\sum_i k_i \le L$, tổng chi phí thoát kẹt là $O(\sqrt{n}\, L)$. Ta có $L^* \le 2(n - 1)$ (đi vòng quanh một cây khung), nên theo Định lý~\ref{thm:wavefront-ratio} thì $L = O(n \log n)$. Tổng thời gian trong trường hợp xấu nhất là $O(N + n^{1.5} \log n)$; đây là cận trên, nhóm chưa chứng minh nó chặt. Bộ nhớ là $O(N + L)$, gồm các mảng theo ô và đường đi.
 
 \subsection{\BA}
 \todo{Mỗi bước quét: $O(1)$. Mỗi lần quay lui: \Astar{} với heap. Tổng và trường hợp xấu nhất.}
@@ -83,7 +103,7 @@ Tổng độ phức tạp trường hợp xấu nhất: $\Theta(N)$ thời gian 
 Thuật toán & Thời gian & Bộ nhớ & Cấu trúc dữ liệu \\
 \midrule
 STC       & $O(N)$ & $O(N)$ & Mảng phẳng bitmask 4 bit, ngăn xếp/hàng đợi lặp \\
-Wavefront & \todo{} & \todo{} & \todo{} \\
+Wavefront & $O(N + n^{1.5}\log n)$ & $O(N + L)$ & Mảng phẳng, hàng đợi FIFO, BFS theo mức với mảng đánh dấu dùng lại \\
 \BA{}      & \todo{} & \todo{} & \todo{} \\
 \bottomrule
 \end{tabularx}

@@ -1,10 +1,20 @@
 \chapter{Kết luận và hạn chế}
+\label{ch:conclusion}
 
 \section{Kết luận}
-\todo{Nên dùng thuật toán nào trong trường hợp nào.}
+\textbf{Wavefront} phù hợp khi đã có bản đồ và cần phủ hết mọi ô đến được, kể cả khi cửa chỉ rộng một ô: thuật toán phủ $100\,\%$ trên cả 26 bản đồ gốc (Bảng~\ref{tab:coverage}), và điều này đã được chứng minh (Định lý~\ref{thm:wavefront-complete}). Nên dùng \textbf{Wavefront-Opt} khi việc quay tốn nhiều thời gian (một lần quay tốn hơn khoảng $1.6$ bước đi) và bản đồ có nhiều đoạn thẳng dài như văn phòng. Nếu có nhiều vật cản rời rạc hoặc hành lang rất hẹp thì nên giữ bản gốc (Chương~\ref{ch:extensions}).
+
+\todo{Khi nào nên dùng STC, \BA; so sánh chung ba thuật toán.}
 
 \section{Hạn chế}
-\todo{Hạn chế của từng thuật toán.}
+\paragraph{Wavefront.}
+\begin{itemize}
+  \item Phải biết trước toàn bộ bản đồ để lan sóng, nên chưa dùng được khi robot chưa có bản đồ.
+  \item Mỗi bước chỉ nhìn các ô kề, nên robot có thể để sót những mảng nhỏ rồi phải quay lại. Overlap lên tới $88.9\,\%$ ở \texttt{maze512-8-0} cỡ $128$ (Bảng~\ref{tab:wavefront-resolution}).
+  \item Cận xấp xỉ $\lceil \log_2 n \rceil + 1$ về độ dài còn lỏng so với kết quả đo, và chưa có cận nào cho số lần quay.
+\end{itemize}
+
+\todo{Hạn chế của STC, \BA.}
 
 \paragraph{Hạn chế của thực nghiệm.}
 \begin{itemize}
@@ -15,4 +25,10 @@
 \end{itemize}
 
 \section{Hướng phát triển}
-\todo{2--3 hướng}
+Với \textbf{Wavefront}:
+\begin{itemize}
+  \item Khi kẹt, chọn ô tiếp theo sao cho không bỏ lại mảng nhỏ phía sau, thay vì luôn chọn ô gần nhất. Bước thoát kẹt chiếm $54$--$69\,\%$ thời gian chạy trên bản đồ có tường và tạo ra toàn bộ phần đi lại, nên đây là chỗ đáng cải thiện nhất.
+  \item Tự chọn giữa Wavefront và Wavefront-Opt theo bản đồ: chạy cả hai rồi lấy đường có $E$ nhỏ hơn, vì mỗi lượt chỉ mất vài chục mili giây ở cỡ $512 \times 512$.
+\end{itemize}
+
+\todo{Hướng phát triển cho STC, \BA.}
