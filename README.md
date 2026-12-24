@@ -117,5 +117,6 @@ Only the runtimes differ from one computer to another.
 ```bash
 ./build/bench_ba_star
 ./build/ba_star_demo_paths               # the paths to animate
+python scripts/plot_ba_star_results.py   # runtime, phases and turns (PNG)
 python scripts/animate_ba_star.py        # animated paths (GIF)
 ```
