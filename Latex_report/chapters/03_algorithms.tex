@@ -63,7 +63,7 @@ Gọi $G_c = (V_c, E_c)$ là thành phần liên thông 4 hướng gồm các fr
   \caption{Đường đi STC-DFS và STC-Opt trên bản đồ MovingAI (\texttt{16room\_000}, \texttt{maze512-8-0}) và sơ đồ mặt bằng văn phòng; vùng màu vàng là ô tự do bị bỏ sót do partial mega-cell.}
 \end{figure}
 
-\textbf{Lựa chọn thiết kế và cấu trúc dữ liệu:} Toàn bộ lưới thô lưu bằng mảng phẳng \texttt{std::vector<uint8\_t>} (\texttt{mega\_free}, \texttt{reachable}, \texttt{tree\_adj}) thay vì danh sách kề động, giảm chi phí cấp phát và tăng locality bộ nhớ. Mỗi đỉnh cây khung chỉ cần 4 bit cho 4 cạnh $(N,E,S,W)$. Quá trình dựng cây dùng ngăn xếp tường minh (\texttt{DFS}, \texttt{H-Bias}, \texttt{V-Bias}, \texttt{AUTO\_STRAIGHT}) hoặc hàng đợi (\texttt{BFS}) để tránh tràn stack trên bản đồ lớn ($512\times 512$ trở lên).
+\textbf{Lựa chọn thiết kế và cấu trúc dữ liệu:} Toàn bộ lưới thô lưu bằng ba mảng phẳng kiểu \texttt{uint8\_t} (\texttt{mega\_free}, \texttt{reachable}, \texttt{tree\_adj}) thay vì danh sách kề động, giảm chi phí cấp phát và tăng tính cục bộ bộ nhớ. Mỗi đỉnh cây khung chỉ cần 4 bit cho 4 cạnh $(N,E,S,W)$. Quá trình dựng cây dùng ngăn xếp tường minh (\texttt{DFS}, \texttt{H-Bias}, \texttt{V-Bias}, \texttt{AUTO\_STRAIGHT}) hoặc hàng đợi (\texttt{BFS}) để tránh tràn stack trên bản đồ lớn ($512\times 512$ trở lên).
 
 \section{Wavefront}
 Ý tưởng của Zelinsky và cộng sự~\cite{zelinsky1993planning} là lan một ``sóng'' khoảng cách từ ô đích ra toàn bản đồ, rồi cho robot phủ các ô xa đích trước và lùi dần về gần đích. Bản cài đặt của nhóm gồm ba bước:

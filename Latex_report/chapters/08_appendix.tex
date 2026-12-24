@@ -50,7 +50,16 @@ python scripts/plot_wavefront_results.py results
 \end{verbatim}
 Lệnh đầu sinh \texttt{results/wavefront\_*.csv}, lệnh sau sinh \texttt{wavefront\_summary.md} và các hình của Wavefront. Seed 7 dùng khi chọn tham số trên \texttt{maps/dev}, seed 2026 dùng cho số liệu báo cáo.
 
-\todo{Lệnh chạy lại kết quả riêng của STC, \BA{}}
+\paragraph{Kết quả riêng của STC và STC-Opt.}
+Chạy từ thư mục gốc của repo, sau khi biên dịch:
+\begin{verbatim}
+./build/bench_stc results maps
+python scripts/plot_stc_results.py results
+python scripts/animate_stc.py results
+\end{verbatim}
+Lệnh đầu sinh các file \texttt{results/stc\_*.csv} và \texttt{results/stc\_demo\_paths.json} (tách riêng tập tinh chỉnh \texttt{seed = 7} và tập báo cáo \texttt{seed} $\in \{42, 101, 2026\}$). Hai lệnh sau vẽ 5 hình phân tích (\texttt{fig1}--\texttt{fig5}) và 3 animation GIF trong \texttt{results/figures/}.
+
+\todo{Lệnh chạy lại kết quả riêng của \BA{}}
 
 \chapter{Số liệu bổ sung của benchmark}
 \label{app:extra}
@@ -152,7 +161,8 @@ Công cụ & Phạm vi sử dụng & Nhóm đã kiểm chứng bằng cách nào
 Claude Code (Anthropic) & Phần benchmark: hỗ trợ viết mã đo, sinh bản đồ, tính tối ưu, kiểm thử, script thống kê và đồ thị; hỗ trợ soạn thảo các mục báo cáo tương ứng & Toàn bộ kiểm thử đạt; 31 lỗi được cố ý cài vào mã và bộ kiểm thử phát hiện cả 31; 168 đường đi được đếm lại bằng một chương trình viết riêng, không có sai khác; không lần chạy nào tốt hơn lời giải tối ưu. \todo{thành viên phụ trách xác nhận đã đọc và giải thích được mã} \\
 % Bản nháp cho phần Wavefront, người phụ trách kiểm tra lại trước khi nộp.
 Claude Code (Anthropic) & Phần Wavefront: hỗ trợ debug viết unit test, debug mã nguồn, vẽ hình; hỗ trợ tạo slide và animation & \todo{Tự kiểm chứng bằng cách nào: đọc lại mã, chạy lại test và benchmark với bộ test riêng, đối chiếu chứng minh} \\
-\todo{các phần khác} & \todo{} & \todo{} \\
+Antigravity (Google) & Phần STC, STC-Opt và Chương 1: hỗ trợ triển khai mã C++17, unit test, benchmark riêng, sinh đồ thị/animation và soạn nháp các mục báo cáo STC/STC-Opt, Chương 1 & \todo{Khánh tự xác nhận đã đọc lại, kiểm chứng kết quả (6/6 CTest, 265 lượt chạy, đối chiếu công thức turns và optimal nhánh cận 8/8)} \\
+\todo{các phần khác (\BA{})} & \todo{} & \todo{} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -174,6 +184,10 @@ numpy, pandas, scipy, matplotlib & Thư viện Python & Tính bảng, kiểm đ�
 \end{tabularx}
 \end{table}
 
-Mã của benchmark được viết riêng cho bài này, không sao chép từ repo khác. \todo{STC, \BA{}: bản đồ, mã tham khảo từ nguồn khác (nếu có) và phần đã sửa đổi}
+Mã của benchmark được viết riêng cho bài này, không sao chép từ repo khác.
+
+\textbf{STC và STC-Opt:} lõi thuật toán được viết mới bằng C++17 dựa trên ý tưởng của \cite{gabriely2001stc} và \cite{lu2023tmstc} (không sao chép mã nguồn tác giả). Sáu bản đồ $512 \times 512$ trong \texttt{maps/movingai/} tải nguyên bản từ MovingAI \cite{sturtevant2012benchmarks}; hai sơ đồ văn phòng \texttt{maps/floorplan\_office\_*.map} được sinh từ mã nguồn \texttt{src/grid.cpp}.
+
+\todo{\BA{}: bản đồ, mã tham khảo từ nguồn khác (nếu có) và phần đã sửa đổi}
 
 \textbf{Wavefront:} viết lại từ ý tưởng của bài báo \cite{zelinsky1993planning}, không chép mã từ repo khác. Phần thoát kẹt bằng BFS tới ô chưa phủ gần nhất và phần phạt lần quay là do nhóm tự viết.
