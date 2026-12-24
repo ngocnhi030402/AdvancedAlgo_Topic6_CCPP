@@ -1,0 +1,1 @@
+Intel(R) Core(TM) Ultra 7 165H, 64980 MB RAM, Windows-10.0.26300, GNU 16.2.0, Release build

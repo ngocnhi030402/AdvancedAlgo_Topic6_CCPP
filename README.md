@@ -99,3 +99,14 @@ This overwrites the files in `results/`. Only the runtimes differ from one compu
 python scripts/plot_stc_results.py results
 python scripts/animate_stc.py results          # animated paths (GIF)
 ```
+
+## Reproduce the BA\* results
+
+This overwrites `results/ba_star_ablation.csv` and `results/ba_star_scaling.csv`, and prints their averages.
+Only the runtimes differ from one computer to another.
+
+```bash
+./build/bench_ba_star
+./build/ba_star_demo_paths               # the paths to animate
+python scripts/animate_ba_star.py        # animated paths (GIF)
+```
