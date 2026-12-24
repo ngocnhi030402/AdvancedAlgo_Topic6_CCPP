@@ -4,12 +4,15 @@
 
 \section{STC-Opt}
 \textbf{Ý tưởng:} Với mặt nạ cạnh cây $(N_M, E_M, S_M, W_M) \in \{0,1\}^4$ tại mỗi mega-cell $M \in V_c$, số lần quay $90^\circ$ xảy ra tại 4 ô con của $M$ thỏa công thức cục bộ chính xác:
-\begin{equation}
-  \mathrm{Turns}(M) = [N_M = W_M] + [W_M = S_M] + [S_M = E_M] + [E_M = N_M], \qquad \mathrm{Turns}(T) = \sum_{M \in V_c} \mathrm{Turns}(M).
-\end{equation}
+\begin{align}
+  \mathrm{Turns}(M) &= [N_M = W_M] + [W_M = S_M] + [S_M = E_M] + [E_M = N_M], \\
+  \mathrm{Turns}(T) &= \sum_{M \in V_c} \mathrm{Turns}(M).
+\end{align}
 Do đó, đỉnh bậc 2 thẳng (\texttt{N+S} hoặc \texttt{E+W}) đóng góp $0$ lần quay, trong khi đỉnh bậc 1, góc vuông bậc 2 và ngã ba đóng góp $2$, còn ngã tư bậc 4 đóng góp $4$. Lấy cảm hứng từ TMSTC$^*$~\cite{lu2023tmstc}, \texttt{STC-Opt} thực hiện hai bước: (1) khởi tạo từ 5 cây khung định hướng (\texttt{AUTO\_STRAIGHT}, \texttt{H-Bias}, \texttt{V-Bias}, \texttt{DFS}, \texttt{BFS}) và chọn cây có $\mathrm{Turns}(T)$ nhỏ nhất; (2) tìm kiếm cục bộ hoán đổi cạnh trên chu trình cơ bản $T' = (T \cup \{e^+\}) \setminus \{e^-\}$.
 
 \textbf{Phân tích:} Vì $T'$ vẫn là một cây khung trên cùng tập đỉnh $V_c$, theo Định lý ở Chương~\ref{ch:analysis}, đường đi thu được giữ nguyên độ phủ $100\%$ trên $V_c$, độ dài $4K$ và overlap $= 0\%$. Mỗi phép hoán đổi chỉ làm thay đổi mặt nạ của tối đa 4 đỉnh đầu mút nên độ giảm $\Delta\mathrm{Turns}$ được tính chính xác trong $O(1)$. Công thức khớp tuyệt đối (\texttt{formula\_turns == actual\_turns}) trên $265/265$ lượt thực nghiệm. Trên bản đồ \texttt{maps/dev/} (scale 2), \texttt{STC-Opt} giảm từ $1.6\%$ (\texttt{empty-32-32}) đến $65.0\%$ (\texttt{Berlin\_1\_256}: $22{,}607 \to 7{,}911$ lần quay).
+
+\textbf{Độ phức tạp:} Gọi $K = |V_c| \le N/4$, $h$ là độ sâu cây khung, $P \le \texttt{max\_passes}$ là số vòng lặp và $s$ là số phép hoán đổi được chấp nhận trong một vòng. Pha khởi tạo 5 cây tốn $O(K) = O(N)$. Mỗi vòng tìm kiếm duyệt tối đa $|E_c| - (K - 1) \le K$ cạnh ngoài cây; với mỗi cạnh đi ngược lên $\mathrm{LCA}(u,v)$ tốn $O(h)$, và mỗi phép hoán đổi được chấp nhận dựng lại mảng \texttt{parent/depth} trong $O(K)$. Do đó thời gian tổng là $O\!\left(P \cdot K \cdot (h + s)\right)$ (trường hợp xấu nhất $O(P K^2)$ khi $h, s = O(K)$) và bộ nhớ là $\Theta(N)$. Trên lưới 2D thực tế ($h \approx O(\sqrt{K})$, hội tụ nhanh sau vài vòng), số mũ thời gian đo được là $1.46$--$1.65$ (Bảng~\ref{tab:scaling}), khớp trực tiếp với cận thực nghiệm $O(N^{1.5})$.
 
 % Nguồn: results/stc_ablation.csv
 \textbf{Độ nhạy \texttt{max\_passes} $\in \{0, 1, 2, 5, 10, 50\}$} (tách riêng trên tập tinh chỉnh \texttt{seed = 7}): thuật toán hội tụ rất nhanh sau 2--3 vòng. Trên \texttt{tune\_open\_room\_64}, số lần quay giảm từ $196 \to 174$ (pass 1) $\to 168$ (pass 2) và tự dừng ở pass 3; bản \texttt{dfs\_only} cần $52$ phép hoán đổi nhưng chỉ đạt $188$ lần quay.
