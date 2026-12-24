@@ -24,7 +24,33 @@ Do đó, đỉnh bậc 2 thẳng (\texttt{N+S} hoặc \texttt{E+W}) đóng góp 
 \end{figure}
 
 \section{Wavefront-Opt}
-\todo{Ý tưởng: ưu tiên đi thẳng bằng \texttt{turn\_weight}; vì sao vẫn phủ đủ; thực nghiệm.}
+\textbf{Ý tưởng:} Trong công thức điểm~\eqref{eq:wavefront-score}, trừ $w$ điểm nếu đi sang ô đó thì phải quay, để robot ưu tiên đi thẳng.
+
+\begin{lemma}
+\label{lem:parity}
+Với $D$ là khoảng cách BFS 4 hướng, hai ô kề nhau luôn có $D$ lệch nhau đúng $1$.
+\end{lemma}
+\begin{proof}
+Hai ô kề nhau có $D$ lệch nhau không quá $1$. Tô lưới như bàn cờ: mỗi bước đi đổi màu ô, nên $D(x)$ chẵn khi và chỉ khi $x$ cùng màu với $g$. Hai ô kề nhau khác màu nên $D$ của chúng khác tính chẵn lẻ, tức độ lệch không thể bằng $0$.
+\end{proof}
+
+\textbf{Phân tích:} Đứng ở ô có $D = d$, các ô kề chỉ có thể có $D$ bằng $d - 1$ hoặc $d + 1$, chênh nhau tối đa $2$. Do đó $w \ge 0$ chỉ tạo ra ba chế độ:
+\begin{itemize}
+  \item $w = 0$ (Wavefront): chỉ xét $D$;
+  \item $0 < w < 2$: xét $D$ trước, khi hoà thì ưu tiên đi thẳng;
+  \item $w > 2$ (Wavefront-Opt, $w = 3$): đi thẳng được là đi thẳng, chỉ xét $D$ khi buộc phải rẽ.
+\end{itemize}
+Tại đúng $w = 2$, đi thẳng và rẽ có thể hoà điểm nên nhóm không dùng giá trị này. Định lý~\ref{thm:wavefront-complete} và~\ref{thm:wavefront-ratio} đúng với mọi $w$, nên Wavefront-Opt vẫn phủ mọi ô đến được, giữ nguyên cận về độ dài và độ phức tạp.
+
+\textbf{Thực nghiệm} trên 25 bản đồ của benchmark chung (Bảng~\ref{tab:improved}): so với Wavefront, Wavefront-Opt giảm trung bình \kq{improved}{22.5}\,\% số lần quay, đổi lại đường đi dài thêm \kq{improved}{6.5}\,\%. Hai tác động này gần bù nhau: với $E = L + 2\Turns$, không phát hiện khác biệt về chi phí ($p =$ \kq{wilcoxon}{1.000}, Bảng~\ref{tab:wilcoxon}).
+
+% 1.6 = (tăng độ dài mỗi ô) / (giảm số lần quay mỗi ô), trung bình 25 bản đồ trong results/benchmark/cost.csv.
+\textbf{Khi nào có lợi:} Wavefront-Opt đổi thêm bước đi lấy bớt lần quay, nên tính trung bình chỉ có lợi khi một lần quay tốn hơn khoảng $1.6$ bước đi. Kết quả còn tuỳ loại bản đồ (Bảng~\ref{tab:bytype}, $\lambda = 2$):
+\begin{itemize}
+  \item \emph{Có lợi} ở văn phòng ($E/N$ giảm từ \kq{time_by_type}{1.36} xuống \kq{time_by_type}{1.29}) và mê cung (từ \kq{time_by_type}{1.59} xuống \kq{time_by_type}{1.52}), nơi có nhiều đoạn thẳng dài.
+  \item \emph{Không có lợi} ở bản đồ ngẫu nhiên ($E/N$ tăng từ \kq{time_by_type}{1.79} lên \kq{time_by_type}{1.88}) và kho hàng (từ \kq{time_by_type}{1.12} lên \kq{time_by_type}{1.16}). Vật cản rời rạc buộc robot phải rẽ dù có phạt: số lần quay trên 100 ô chỉ giảm từ \kq{turns_by_type}{34.70} xuống \kq{turns_by_type}{32.14}.
+  \item \emph{Không có lợi} ở một số mê cung có hành lang rất hẹp. Trên tập 17 bản đồ riêng (Mục~\ref{sec:wavefront-ablation}), $E$ tăng $8.1\%$ ở \texttt{maze512-2-0} cỡ $512$ và $6.1\%$ ở \texttt{maze512-4-0} cỡ $256$, vì robot bị kẹt nhiều hơn: từ $4934$ lên $18390$ lần và từ $2945$ lên $4721$ lần.
+\end{itemize}
 
 \section{\BA-Opt}
 \todo{Ba thay đổi: chọn điểm theo độ dài đường đi, đường quay lui ít quay, tìm tiếp khi $\mathcal{L}$ rỗng.}
@@ -74,6 +100,9 @@ Bản cải tiến & Metric & Thấp hơn/Bằng/Cao hơn & Thay đổi (\%) & $
 
 % Phần của STC
 Trên bộ thực nghiệm riêng của STC, STC-Opt giảm số lần quay so với STC-DFS trung bình $20.59\%$ (thấp hơn/bằng/cao hơn: 49/4/0, $p = 5.331 \times 10^{-10}$).
+
+% Phần của Wavefront. Nguồn: results/wavefront_summary.md
+Trên 17 bản đồ riêng của Wavefront (Mục~\ref{sec:wavefront-ablation}), Wavefront-Opt giảm trung bình $23.1\%$ số lần quay (thấp hơn/bằng/cao hơn: 15/0/2, $p = 1.5 \times 10^{-4}$), dài thêm $4.7\%$ (1/0/16, $p = 3.1 \times 10^{-5}$) và giảm $5.2\%$ chi phí (15/0/2, $p = 1.7 \times 10^{-3}$). Các giá trị $p$ này chưa hiệu chỉnh và lạc quan, vì 17 bản đồ chỉ là 7 bản đồ gốc ở nhiều độ phân giải; gộp còn 7 mẫu thì $p$ lần lượt là $0.031$, $0.016$ và $0.11$. Kết hợp với benchmark chung, nhóm kết luận Wavefront-Opt giảm số lần quay, nhưng chưa đủ bằng chứng là giảm chi phí $E$.
 
 Cả ba bản cải tiến đều giảm số lần quay một cách có ý nghĩa thống kê ($p < 0.001$), nhưng lợi ích về chi phí $E$ (Bảng~\ref{tab:wilcoxon}) khác nhau:
 \begin{itemize}

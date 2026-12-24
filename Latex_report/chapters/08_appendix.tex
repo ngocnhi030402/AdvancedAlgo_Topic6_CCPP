@@ -1,5 +1,6 @@
 % MỤC 6.1: phụ lục bắt buộc có bảng phân công, % đóng góp, khai báo AI
 \chapter{Phân công và đóng góp}
+\label{app:contributions}
 % Mỗi người phải có commit bằng tài khoản riêng và trình bày ít nhất 4 phút trong video.
 \begin{table}[htbp]
 \centering
@@ -8,10 +9,10 @@
 \toprule
 Thành viên & Mã nguồn & Báo cáo & Video & Đóng góp (\%) \\
 \midrule
-\todo{tên} & \todo{} & \todo{} & \todo{} & \\
-\todo{tên} & \todo{} & \todo{} & \todo{} & \\
-\todo{tên} & \todo{} & \todo{} & \todo{} & \\
-\todo{tên} & Kiểm thử chung, bản đồ, benchmark, thống kê và đồ thị, demo & Chương~\ref{ch:experiments} (trừ các mục riêng của từng thuật toán); Mục~\ref{sec:framework}; Phụ lục~\ref{app:reproduce}, \ref{app:extra} & \todo{} & \todo{} \\
+\PersonName{STC} & STC, STC-Opt và kiểm thử; lưới và metric dùng chung; đo đạc, đồ thị và animation riêng của STC & Các mục STC và STC-Opt ở Chương~\ref{ch:algorithms}--\ref{ch:extensions} & \todo{} & \PersonPct{STC} \\
+\PersonName{Wavefront} & Wavefront, Wavefront-Opt, kiểm thử và đo đạc riêng của Wavefront & Các mục Wavefront và Wavefront-Opt ở Chương~\ref{ch:introduction}, \ref{ch:algorithms}--\ref{ch:conclusion}; cận xấp xỉ của Wavefront ở Mục~\ref{sec:approximation}; Phụ lục~\ref{app:wavefront} & \todo{} & \PersonPct{Wavefront} \\
+\PersonName{BAstar} & \BA{}, \BA-Opt và kiểm thử & Khung báo cáo ban đầu; các mục \BA{} và \BA-Opt ở Chương~\ref{ch:introduction}, \ref{ch:algorithms}--\ref{ch:conclusion} & \todo{} & \PersonPct{BAstar} \\
+\PersonName{Benchmark} & Kiểm thử chung, bản đồ, benchmark, thống kê và đồ thị, demo & Chương~\ref{ch:experiments} (trừ các mục riêng của từng thuật toán); Mục~\ref{sec:framework}; Phụ lục~\ref{app:reproduce}, \ref{app:extra} & \todo{} & \PersonPct{Benchmark} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -41,7 +42,15 @@ python scripts/draw_examples.py
 \paragraph{Seed và tham số.}
 Mọi thiết lập nằm trong \texttt{experiments/config.txt}: 10 ô xuất phát mỗi bản đồ (seed 2026), bản đồ tự sinh dùng seed 1--5, các tỉ lệ và bản đồ của từng thí nghiệm. Khi chạy lại, chỉ thời gian chạy khác nhau giữa các máy; mọi metric khác giữ nguyên.
 
-\todo{Lệnh chạy lại kết quả riêng của từng thuật toán, nếu có}
+\paragraph{Kết quả riêng của Wavefront.}
+Chạy từ thư mục gốc của repo, sau khi biên dịch:
+\begin{verbatim}
+./build/bench_wavefront results maps
+python scripts/plot_wavefront_results.py results
+\end{verbatim}
+Lệnh đầu sinh \texttt{results/wavefront\_*.csv}, lệnh sau sinh \texttt{wavefront\_summary.md} và các hình của Wavefront. Seed 7 dùng khi chọn tham số trên \texttt{maps/dev}, seed 2026 dùng cho số liệu báo cáo.
+
+\todo{Lệnh chạy lại kết quả riêng của STC, \BA{}}
 
 \chapter{Số liệu bổ sung của benchmark}
 \label{app:extra}
@@ -92,6 +101,46 @@ Tỉ lệ & Thuật toán & Độ phủ (\%) & $L/(N-1)$ & Quay/100 ô & Overlap
 \end{tabular}
 \end{table}
 
+\chapter{Số liệu riêng của Wavefront}
+\label{app:wavefront}
+Mục~\ref{sec:wavefront-ablation} dùng 17 bản đồ: \texttt{8room\_000} (cỡ 256, 512), \texttt{16room\_000} (128--512), \texttt{32room\_000} (64--512), \texttt{maze512-2-0} (512), \texttt{maze512-4-0} (256, 512), \texttt{maze512-8-0} (128--512) và \texttt{floorplan\_office} (64, 128). Bản đồ phòng và mê cung ở các cỡ nhỏ được hạ độ phân giải từ bản gốc $512 \times 512$, có giữ lại tường. Bảng~\ref{tab:wavefront-resolution} ghi kết quả của ba bản đồ đại diện; số liệu đầy đủ nằm trong \texttt{results/wavefront\_summary.md}.
+
+% Nguồn: results/wavefront_metrics.csv
+\begin{table}[htbp]
+\centering
+\caption{Wavefront theo độ phân giải: trung vị (khoảng tứ phân vị) của 30 ô xuất phát. Mọi lượt chạy đều phủ $100\,\%$ số ô đến được; $n$ là số ô đến được.}
+\label{tab:wavefront-resolution}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrlrrr}
+\toprule
+Bản đồ & Cỡ & $n$ & Biến thể & Độ dài & Số lần quay & Overlap (\%) \\
+\midrule
+\texttt{32room\_000} & $64$ & $2559$ & Wavefront & $3713$ ($62$) & $2144$ ($36$) & $45.1$ \\
+ &  &  & Wavefront-Opt & $3892$ ($65$) & $1798$ ($46$) & $52.1$ \\
+ & $128$ & $12635$ & Wavefront & $14987$ ($76$) & $5676$ ($92$) & $18.6$ \\
+ &  &  & Wavefront-Opt & $15848$ ($120$) & $4342$ ($39$) & $25.4$ \\
+ & $256$ & $56665$ & Wavefront & $61724$ ($200$) & $14234$ ($1041$) & $8.9$ \\
+ &  &  & Wavefront-Opt & $64276$ ($162$) & $9440$ ($46$) & $13.4$ \\
+ & $512$ & $240671$ & Wavefront & $250830$ ($578$) & $38238$ ($4305$) & $4.2$ \\
+ &  &  & Wavefront-Opt & $257856$ ($331$) & $19624$ ($150$) & $7.1$ \\
+\midrule
+\texttt{maze512-8-0} & $128$ & $9987$ & Wavefront & $18862$ ($166$) & $7496$ ($64$) & $88.9$ \\
+ &  &  & Wavefront-Opt & $18820$ ($108$) & $7336$ ($47$) & $88.4$ \\
+ & $256$ & $51548$ & Wavefront & $66530$ ($394$) & $22900$ ($83$) & $29.1$ \\
+ &  &  & Wavefront-Opt & $69520$ ($368$) & $16287$ ($72$) & $34.9$ \\
+ & $512$ & $232931$ & Wavefront & $264549$ ($684$) & $47392$ ($196$) & $13.6$ \\
+ &  &  & Wavefront-Opt & $275160$ ($360$) & $35391$ ($68$) & $18.1$ \\
+\midrule
+\texttt{floorplan\_office} & $64$ & $3380$ & Wavefront & $3520$ ($56$) & $645$ ($56$) & $4.2$ \\
+ &  &  & Wavefront-Opt & $3694$ ($26$) & $419$ ($26$) & $9.3$ \\
+ & $128$ & $14501$ & Wavefront & $14794$ ($92$) & $1462$ ($116$) & $2.0$ \\
+ &  &  & Wavefront-Opt & $15296$ ($98$) & $937$ ($53$) & $5.5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Độ phân giải càng cao thì overlap càng thấp: trên \texttt{32room\_000}, overlap của Wavefront giảm từ $45.1\,\%$ ở cỡ $64$ xuống $4.2\,\%$ ở cỡ $512$. Lý do là robot ít bị kẹt hơn: số lần kẹt trung vị chia cho $n$ giảm từ $12.2\,\%$ xuống $0.5\,\%$. Cũng trên bản đồ này, Wavefront-Opt giảm $16.2\,\%$ số lần quay ở cỡ $64$ và $48.7\,\%$ ở cỡ $512$.
+
 \chapter{Khai báo sử dụng công cụ AI}
 \begin{table}[htbp]
 \centering
@@ -101,6 +150,8 @@ Tỉ lệ & Thuật toán & Độ phủ (\%) & $L/(N-1)$ & Quay/100 ô & Overlap
 Công cụ & Phạm vi sử dụng & Nhóm đã kiểm chứng bằng cách nào \\
 \midrule
 Claude Code (Anthropic) & Phần benchmark: hỗ trợ viết mã đo, sinh bản đồ, tính tối ưu, kiểm thử, script thống kê và đồ thị; hỗ trợ soạn thảo các mục báo cáo tương ứng & Toàn bộ kiểm thử đạt; 31 lỗi được cố ý cài vào mã và bộ kiểm thử phát hiện cả 31; 168 đường đi được đếm lại bằng một chương trình viết riêng, không có sai khác; không lần chạy nào tốt hơn lời giải tối ưu. \todo{thành viên phụ trách xác nhận đã đọc và giải thích được mã} \\
+% Bản nháp cho phần Wavefront, người phụ trách kiểm tra lại trước khi nộp.
+Claude Code (Anthropic) & Phần Wavefront: hỗ trợ viết mã nguồn, unit test, chương trình đo và vẽ hình; soạn nháp các mục Wavefront của báo cáo, slide và animation & \todo{Tự kiểm chứng bằng cách nào: đọc lại mã, chạy lại test và benchmark, đối chiếu chứng minh} \\
 \todo{các phần khác} & \todo{} & \todo{} \\
 \bottomrule
 \end{tabularx}
@@ -123,4 +174,6 @@ numpy, pandas, scipy, matplotlib & Thư viện Python & Tính bảng, kiểm đ�
 \end{tabularx}
 \end{table}
 
-Mã của benchmark được viết riêng cho bài này, không sao chép từ repo khác. \todo{Từng thuật toán: bản đồ, mã tham khảo từ nguồn khác (nếu có) và phần đã sửa đổi}
+Mã của benchmark được viết riêng cho bài này, không sao chép từ repo khác. \todo{STC, \BA{}: bản đồ, mã tham khảo từ nguồn khác (nếu có) và phần đã sửa đổi}
+
+\textbf{Wavefront:} viết lại từ ý tưởng của bài báo \cite{zelinsky1993planning}, không chép mã từ repo khác. Phần thoát kẹt bằng BFS tới ô chưa phủ gần nhất và phần phạt lần quay là do nhóm tự viết.

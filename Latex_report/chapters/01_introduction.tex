@@ -1,11 +1,12 @@
 % RUBRIC: Tổng quan & hiểu bài toán (10%): hệ thống hóa các hướng tiếp cận, so sánh có phản biện
 \chapter{Giới thiệu}
+\label{ch:introduction}
 
 \section{Động cơ}
 \todo{Robot hút bụi, cắt cỏ cần đi qua mọi vị trí. Vì sao số lần quay quan trọng.}
 
 \section{Các hướng tiếp cận}
-\todo{Phân nhóm: phân rã ô (boustrophedon), dựa trên lưới (STC, Wavefront, \BA), online và offline. Dẫn nguồn từng nhóm.}
+\todo{Phân nhóm: phân rã ô (boustrophedon), dựa trên lưới (STC, Wavefront, \BA), online và offline. Dẫn nguồn từng nhóm, có thể bắt đầu từ bài khảo sát \cite{galceran2013survey}.}
 
 \begin{table}[htbp]
 \centering
@@ -14,10 +15,10 @@
 \toprule
  & STC \cite{gabriely2001stc} & Wavefront \cite{zelinsky1993planning} & \BA{} \cite{viet2013bastar} \\
 \midrule
-Ý tưởng            & \todo{} & \todo{} & \todo{} \\
-Cần bản đồ trước   & \todo{} & \todo{} & \todo{} \\
-Điểm mạnh          & \todo{} & \todo{} & \todo{} \\
-Điểm yếu           & \todo{} & \todo{} & \todo{} \\
+Ý tưởng            & \todo{} & Lan khoảng cách từ ô đích, phủ từ xa về gần; khi kẹt thì đi tới ô chưa phủ gần nhất & \todo{} \\
+Cần bản đồ trước   & \todo{} & Có, để lan khoảng cách & \todo{} \\
+Điểm mạnh          & \todo{} & Phủ mọi ô đến được trên mọi bản đồ, kể cả khi cửa chỉ rộng một ô & \todo{} \\
+Điểm yếu           & \todo{} & Có đoạn đi lại ô cũ, nhiều nhất ở mê cung hẹp; quay nhiều nếu không phạt lần quay & \todo{} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -29,5 +30,6 @@ Cần bản đồ trước   & \todo{} & \todo{} & \todo{} \\
   \item \todo{Tự cài ba thuật toán trên cùng một bộ lưới và metric}
   \item \todo{Phân tích tính đúng, độ phức tạp và kiểm chứng bằng thực nghiệm}
   \item Bộ kiểm thử và benchmark chung cho mọi thuật toán, chạy lại được toàn bộ (Chương~\ref{ch:experiments}, Phụ lục~\ref{app:reproduce})
+  \item Mở rộng Wavefront-Opt: ưu tiên đi thẳng, giảm trung bình \kq{improved}{22.5}\,\% số lần quay so với Wavefront trên 25 bản đồ, đổi lại đường đi dài thêm \kq{improved}{6.5}\,\%
   \item \todo{Mở rộng: STC-Opt, \BA-Opt; kết quả chính, 1 câu có số liệu}
 \end{itemize}

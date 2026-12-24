@@ -58,7 +58,7 @@ Bản đồ được chia thành hai tập tách biệt:
   \item \textbf{Tập phát triển} (\texttt{maps/dev}, 8 bản đồ MovingAI): dùng để viết, thử và chỉnh tham số thuật toán.
   \item \textbf{Tập so sánh} (26 bản đồ, Bảng~\ref{tab:maps} và Hình~\ref{fig:maps}): chỉ dùng để báo cáo kết quả.
 \end{itemize}
-Với \textbf{STC-Opt}, các tham số (\texttt{max\_passes}, \texttt{multi\_init}) được kiểm tra trên tập tinh chỉnh riêng \texttt{seed = 7} (\texttt{tune\_open\_room\_64}, \texttt{tune\_multi\_room\_64}, \texttt{tune\_maze\_64}), tách biệt khỏi 26 bản đồ báo cáo. \todo{Wavefront và \BA{}: bản đồ chọn tham số.}
+Với \textbf{STC-Opt}, các tham số (\texttt{max\_passes}, \texttt{multi\_init}) được kiểm tra trên tập tinh chỉnh riêng \texttt{seed = 7} (\texttt{tune\_open\_room\_64}, \texttt{tune\_multi\_room\_64}, \texttt{tune\_maze\_64}), tách biệt khỏi 26 bản đồ báo cáo. Với \textbf{Wavefront-Opt}, tham số \texttt{turn\_weight} được chọn trên cả 8 bản đồ của \texttt{maps/dev} (30 ô xuất phát, seed 7), trong các giá trị 0, 0.5, 1, 1.9, 2.1, 3, 5 và 10 (Hình~\ref{fig:wavefront-tuning}). \todo{\BA{}: bản đồ chọn tham số.}
 
 \begin{table}[htbp]
 \centering
@@ -284,7 +284,36 @@ Theo Gabriely và Rimon~\cite{gabriely2001stc}, STC cổ điển chạy trong th
 
 Với bài toán giảm số lần quay, Lu và cộng sự (TMSTC$^*$)~\cite{lu2023tmstc} chứng minh rằng việc xây dựng cây khung ưu tiên đoạn thẳng giảm mạnh số lần quay và thời gian hoàn thành (giữ nguyên độ dài đường đi trên lưới 4 hướng). Dù khác quy mô (TMSTC$^*$ xét bài toán nhiều robot và mô hình có gia tốc), cùng cấu hình robot ($\lambda \approx 2$), bản \textbf{STC-Opt} của nhóm giảm trung bình \kq{improved}{27.6}\,\% số lần quay và \kq{wilcoxon}{4.7}\,\% chi phí $E$ so với STC gốc trên 25 bản đồ chung ($p < 0.001$), giữ nguyên overlap $0\,\%$.
 
-\todo{Wavefront và \BA{}: so với số liệu paper.}
+\paragraph{Wavefront.}
+% Số của paper: Table 2 (cột ASLD), Table 1 (cột OS) và Figure 3 của Champagne Gareau và cộng sự (2023).
+Nhóm không tìm được toàn văn bài báo gốc~\cite{zelinsky1993planning}, nên phần này so với Champagne Gareau và cộng sự~\cite{champagne2023bnb}: họ cài lại Wavefront và đo xem đường đi dài hơn đường tối ưu bao nhiêu. Quy tắc quét giống nhau: lan sóng bằng BFS từ đích, rồi luôn sang ô kề chưa phủ có số lớn nhất.
+
+\begin{table}[htbp]
+\centering
+\caption{Wavefront dài hơn đường phủ tối ưu bao nhiêu: số của paper và số của nhóm}
+\label{tab:wavefront-paper}
+\small
+\begin{tabularx}{\textwidth}{lXr}
+\toprule
+Nguồn & Bản đồ & Gap độ dài (\%) \\
+\midrule
+Paper \cite{champagne2023bnb} & 6 loại lưới tự sinh, 50\,\% ô là vật cản, mỗi cấu hình 50 lưới, đường tối ưu trung bình dài 2--157 bước & 12 (8--17 tuỳ loại) \\
+Nhóm & 7 bản đồ nhỏ, lối đi rộng 2 ô (Bảng~\ref{tab:gap}) & \kq{optimal_2-wide}{4.0} \\
+Nhóm & 6 bản đồ nhỏ, có lối đi rộng 1 ô (Bảng~\ref{tab:gap}) & \kq{optimal_1-wide}{4.4} \\
+Nhóm & 50 ô vuông $5 \times 5$ cắt từ bản đồ phòng, mê cung, văn phòng (Mục~\ref{sec:wavefront-gap}) & 5.0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Gap của nhóm thấp hơn. Ba khác biệt sau có thể là nguyên nhân, nhưng nhóm chưa đo riêng tác động của từng cái:
+\begin{itemize}
+  \item \textbf{Thoát kẹt}: bản của nhóm dùng BFS đi tới ô chưa phủ gần nhất. Paper không mô tả bước này.
+  \item \textbf{Bản đồ}: lưới của paper có một nửa là vật cản và có cả lưới lớn; bản đồ tính được tối ưu của nhóm chỉ có tối đa 16 ô.
+  \item \textbf{Khi hoà}: paper chọn tuỳ ý, nhóm chọn theo thứ tự Bắc, Đông, Nam, Tây.
+\end{itemize}
+Trên bản đồ lớn, nhóm không tính được tối ưu nhưng vẫn có cận trên: vì đường tối ưu dài ít nhất $N - 1$ bước và $L/(N-1)$ trung bình là \kq{cost}{1.08} (Bảng~\ref{tab:cost}), Wavefront trung bình dài hơn tối ưu không quá khoảng 8\,\%. Cả hai bên đều gặp trường hợp xấu: paper nêu một lưới $4 \times 4$ mà Wavefront đi 19 bước trong khi tối ưu là 11, còn gap lớn nhất nhóm gặp là 46.7\,\%. Paper không xét số lần quay nên không so được phần này.
+
+\todo{\BA{}: so với số liệu paper.}
 
 % =====================================================================================================
 % MỤC 3.2 ĐIỂM 4: đồ thị log-log runtime so với lý thuyết; profiling phần tốn thời gian nhất
@@ -320,7 +349,11 @@ Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Tr�
   \item STC-Opt tăng nhanh hơn, số mũ từ \kq{scaling}{1.46} đến \kq{scaling}{1.65}. Ở khoảng 1 triệu ô trên bản đồ trống, STC-Opt mất \kq{scaling}{12\,494}\,ms, còn STC mất \kq{scaling}{24}\,ms.
   \item Bộ nhớ của mọi thuật toán tăng gần tuyến tính.
 \end{itemize}
-\textbf{Đối chiếu với lý thuyết (STC và STC-Opt):} STC có số mũ thực nghiệm $1.06$--$1.08$, khớp sát lý thuyết $\Theta(N)$ (độ lệch nhỏ do cache L3 khi $N$ vượt vài trăm nghìn ô). Với \textbf{STC-Opt}, mỗi vòng lặp (\texttt{max\_passes}) duyệt tối đa $|E_c| - (K - 1) \le K$ cạnh ngoài cây và leo ngược về $\mathrm{LCA}(u,v)$ trên cây khung (độ sâu $h$), đồng thời mỗi phép hoán đổi được chấp nhận dựng lại mảng \texttt{parent/depth} trong $O(K)$. Do đó độ phức tạp trường hợp xấu nhất là $O(P \cdot K \cdot (h + s))$ (tới $O(P K^2)$ khi $h, s = O(K)$). Trên lưới 2D thực tế với $h \approx O(\sqrt{K})$ và số phép hoán đổi giảm mạnh sau 1--2 vòng đầu, thời gian chạy xấp xỉ $O(K^{1.5}) = O(N^{1.5})$, khớp trực tiếp với số mũ đo được $1.46$--$1.65$. \todo{Wavefront và \BA{}: giải thích số mũ đo được.}
+\textbf{Đối chiếu với lý thuyết (STC và STC-Opt):} STC có số mũ thực nghiệm $1.06$--$1.08$, khớp sát lý thuyết $\Theta(N)$ (độ lệch nhỏ do cache L3 khi $N$ vượt vài trăm nghìn ô). Với \textbf{STC-Opt}, mỗi vòng lặp (\texttt{max\_passes}) duyệt tối đa $|E_c| - (K - 1) \le K$ cạnh ngoài cây và leo ngược về $\mathrm{LCA}(u,v)$ trên cây khung (độ sâu $h$), đồng thời mỗi phép hoán đổi được chấp nhận dựng lại mảng \texttt{parent/depth} trong $O(K)$. Do đó độ phức tạp trường hợp xấu nhất là $O(P \cdot K \cdot (h + s))$ (tới $O(P K^2)$ khi $h, s = O(K)$). Trên lưới 2D thực tế với $h \approx O(\sqrt{K})$ và số phép hoán đổi giảm mạnh sau 1--2 vòng đầu, thời gian chạy xấp xỉ $O(K^{1.5}) = O(N^{1.5})$, khớp trực tiếp với số mũ đo được $1.46$--$1.65$.
+
+\textbf{Đối chiếu với lý thuyết (Wavefront):} số mũ đo được từ \kq{scaling}{1.15} đến \kq{scaling}{1.23}, thấp hơn nhiều so với cận trên $O(N + n^{1.5} \log n)$ ở Chương~\ref{ch:analysis}. Lan sóng và quét chỉ tốn $O(n)$; cận trên lớn là do BFS thoát kẹt, nhưng thực tế ô chưa phủ thường nằm gần chỗ kẹt nên BFS này dừng sớm. Tuy vậy, thời gian không hẳn tuyến tính: trên \texttt{32room\_000}, số ô mà BFS thoát kẹt duyệt qua chia cho $n$ vẫn tăng từ $0.01$ ở cỡ $32 \times 32$ lên $3.39$ ở cỡ $512 \times 512$.
+
+\todo{\BA{}: giải thích số mũ đo được.}
 
 % =====================================================================================================
 % Từ đây đến hết mục Ablation: phần của từng thuật toán.
@@ -335,7 +368,18 @@ Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Tr�
 
 % Hình ba_star_scaling chưa có trên main; thêm lại khi có tệp, nếu không sẽ lỗi biên dịch.
 Số liệu profiling riêng của STC (\texttt{results/stc\_profiling.csv} và hình trên) được đo trên máy \textbf{Intel Core i7-11800H (8C/16T), 15.8\,GB RAM, Windows 11, \texttt{g++ 13.2.0} (\texttt{-DCMAKE\_BUILD\_TYPE=Release})}, khác với máy trong Bảng~\ref{tab:machine} dùng cho benchmark chung. Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\,\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\,\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\,\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\,\%$ ($4.56$\,ms).
-\todo{Pha tốn thời gian nhất của Wavefront và \BA.}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{wavefront_scaling}
+  \caption{Wavefront: thời gian chạy theo số ô (thang log--log) và tỉ lệ thời gian từng pha. Mỗi bản đồ được cắt ở các cỡ $32$ đến $512$; mỗi điểm là trung vị 30 lần đo.}
+  \label{fig:wavefront-scaling}
+\end{figure}
+
+% Nguồn: results/wavefront_scaling.csv, results/wavefront_summary.md
+Số liệu profiling riêng của \textbf{Wavefront} (Hình~\ref{fig:wavefront-scaling}) đo trên Intel Core i7-11800H, Windows 11, clang 22 (\texttt{-O2}), cũng khác máy trong Bảng~\ref{tab:machine}. Ở cỡ $512 \times 512$, trên bốn bản đồ có tường, thoát kẹt là pha tốn nhất ($54$--$69\,\%$ thời gian), còn lan sóng chiếm $14$--$22\,\%$ và quét chiếm $16$--$25\,\%$. Trên lưới trống robot không bị kẹt nên pha này bằng $0$.
+
+\todo{Pha tốn thời gian nhất của \BA.}
 
 % MỤC 3.2 ĐIỂM 5: ít nhất một lựa chọn thiết kế, phân tích bằng ablation và độ nhạy tham số
 \section{Ablation và độ nhạy tham số}
@@ -347,14 +391,47 @@ Số liệu profiling riêng của STC (\texttt{results/stc\_profiling.csv} và 
 Thuật toán & Lựa chọn & Kết luận \\
 \midrule
 STC       & Cách dựng cây khung: DFS, BFS, ưu tiên hướng (\texttt{H-Bias}, \texttt{AUTO\_STRAIGHT}) & Mọi cây khung giữ nguyên độ dài $4K$ và overlap $0\%$; ưu tiên đi thẳng giảm rõ số lần quay so với DFS/BFS \\
-Wavefront & Loại sóng; độ nhạy \texttt{turn\_weight} & \todo{} \\
+Wavefront & Loại sóng: 4 hướng, 8 hướng, tắt sóng; độ nhạy \texttt{turn\_weight} & Sóng 4 hướng là lựa chọn cân bằng: sóng 8 hướng rút ngắn đường đi nhưng quay nhiều hơn, tắt sóng làm đường dài hơn. \texttt{turn\_weight} chỉ có ba chế độ, chọn $w = 3$ \\
 \BA       & Cách chọn điểm quay lui; hướng quét & \todo{} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 % Nguồn BA*: results/ba_star_ablation.csv (các dòng BA*-Paper, BA*+PathCost, BA*-Paper-EW)
-\todo{Bảng hoặc hình cho từng lựa chọn, kèm nhận xét khi nào không có lợi.}
+\todo{STC, \BA{}: bảng hoặc hình cho từng lựa chọn, kèm nhận xét khi nào không có lợi.}
+
+\subsection{Wavefront: loại sóng}
+\label{sec:wavefront-ablation}
+% Nguồn: results/wavefront_metrics.csv, results/wavefront_summary.md
+Thí nghiệm này dùng 17 bản đồ riêng, khác tập so sánh ở Bảng~\ref{tab:maps}: các bản đồ phòng và mê cung MovingAI~\cite{sturtevant2012benchmarks} ở nhiều độ phân giải và hai sơ đồ văn phòng (Phụ lục~\ref{app:wavefront}), đã bỏ 9 bản đồ mà vùng liên thông lớn nhất chiếm dưới một nửa số ô tự do sau khi hạ độ phân giải. Mỗi bản đồ chạy từ 30 ô xuất phát ngẫu nhiên (seed $2026$) và lấy trung vị. Cả $2550$ lượt chạy đều phủ $100\,\%$ số ô đến được.
+
+\begin{table}[htbp]
+\centering
+\caption{Wavefront: thay đổi trung bình (\%) so với bản dùng sóng 4 hướng, $w = 0$; trong ngoặc là số bản đồ thắng/hoà/thua. $E = L + 2\Turns$.}
+\label{tab:wavefront-ablation}
+\begin{tabular}{lrrr}
+\toprule
+Thay đổi & Độ dài & Số lần quay & $E$ \\
+\midrule
+Sóng 8 hướng (bước chéo dài $\sqrt{2}$) & $-2.1$ (15/0/2) & $+14.6$ (6/0/11) & $+2.9$ (6/0/11) \\
+Tắt sóng ($D = 0$)                      & $+2.9$ (1/0/16) & $-1.8$ (7/0/10)  & $+1.5$ (6/0/11) \\
+Ưu tiên đi thẳng khi hoà ($w = 1$)      & $+1.3$ (1/0/16) & $-8.6$ (12/0/5)  & $-2.5$ (12/0/5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tác dụng của sóng là nhỏ nhưng khá ổn định đối với độ dài: tắt sóng thì đường dài hơn trên 16/17 bản đồ (Wilcoxon hai phía, hiệu chỉnh Holm cho 12 phép so sánh, $p = 0.0004$). Với số lần quay và $E$, chưa thấy khác biệt có ý nghĩa giữa có sóng và tắt sóng ($p \approx 1$). Sóng 8 hướng rút ngắn đường đi ($p = 0.003$) nhưng thường quay nhiều hơn, dù khác biệt về số lần quay chưa có ý nghĩa sau hiệu chỉnh ($p = 0.055$).
+
+\subsection{Wavefront: độ nhạy \texttt{turn\_weight}}
+% Nguồn: results/wavefront_tuning.csv
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{wavefront_tuning}
+  \caption{Wavefront: độ nhạy \texttt{turn\_weight} trên tập tinh chỉnh \texttt{maps/dev/} (30 ô xuất phát, seed $7$). Đường chấm là ngưỡng $w = 2$.}
+  \label{fig:wavefront-tuning}
+\end{figure}
+
+Đồ thị có dạng bậc thang: mọi giá trị đã thử trong $(0, 2)$ cho cùng kết quả, và mọi giá trị đã thử trên $2$ cũng vậy. Lý do nằm ở Bổ đề~\ref{lem:parity}. So với $w = 0$, giá trị $E$ trung bình trên 8 bản đồ giảm $0.5\,\%$ khi $0 < w < 2$ và giảm $3.4\,\%$ khi $w > 2$, nên nhóm chọn $w = 3$. Lựa chọn này không có lợi trên \texttt{maze-32-32-2}, nơi hành lang chỉ rộng 2 ô: $E$ tăng $15.6\,\%$.
 
 % =====================================================================================================
 % MỤC 3.2 ĐIỂM 6: so với lời giải tối ưu hoặc lower bound trên instance nhỏ
@@ -419,6 +496,14 @@ Instance & $V$ & OPT & STC-DFS & STC-BFS & STC-Opt \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+% Phần của Wavefront
+\subsection{Wavefront: độ dài đường đi}
+\label{sec:wavefront-gap}
+% Nguồn: results/wavefront_gap.csv; hình dạng bản đồ trong experiments/bench_wavefront.cpp
+Ngoài 13 bản đồ ở trên, Wavefront còn được so với độ dài tối ưu trên 50 ô vuông $5 \times 5$ cắt ngẫu nhiên từ 5 bản đồ lớn (10--16 ô tự do). Wavefront đạt tối ưu ở 35/50 ô vuông, gap trung bình $5.0\,\%$ và lớn nhất $46.7\,\%$; Wavefront-Opt cũng đạt tối ưu ở 35/50, gap trung bình $4.7\,\%$. Các ô vuông này nằm ở vùng nhiều tường, không đại diện cho vùng trống.
+
+Trường hợp xấu điển hình là bản đồ hình răng lược $3 \times 5$: Wavefront đi 18 bước trong khi tối ưu là 14 (gap $28.6\,\%$). Robot đi hết hàng trên mà không rẽ vào hai răng đầu, nên sau đó phải quay lại từng răng. Đây là nhược điểm chung của cách chọn tham lam, chỉ nhìn trước một bước.
 
 % =====================================================================================================
 \section{Tóm tắt kết quả}

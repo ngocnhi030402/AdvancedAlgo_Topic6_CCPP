@@ -1,0 +1,33 @@
+% THÔNG TIN MÔN HỌC VÀ NHÓM: chỉ cần sửa ở file này. Trang bìa và header tự cập nhật theo.
+% Trước khi nộp: điền hết các chỗ \todo và thay "Nhóm XX".
+
+% ---- Môn học
+\newcommand{\Faculty}{Khoa Khoa học và Kỹ thuật Máy tính}
+\newcommand{\CourseName}{Thuật toán nâng cao}
+\newcommand{\CourseCode}{CO5115}
+\newcommand{\Semester}{Học kỳ 1, 2026--2027}
+\newcommand{\Instructor}{\todo{tên giảng viên}}
+
+% ---- Báo cáo
+\newcommand{\GroupID}{Nhóm XX}             % \todo: số nhóm (có trên header mọi trang)
+\newcommand{\ReportType}{Báo cáo bài tập lớn}
+\newcommand{\ReportTitle}{Grid-based Complete Coverage Path Planning:\\[4pt] STC, Wavefront, \BA{} và giảm số lần quay}
+\newcommand{\ReportShortTitle}{Grid-based CCPP}
+\newcommand{\ReportTopic}{Chủ đề 6 -- Phủ kín bản đồ dạng lưới}
+\newcommand{\ReportDate}{tháng \the\month{} năm \the\year}   % tháng biên dịch
+
+% ---- Thành viên: \Person{phần}{Họ tên}{MSHV}{% đóng góp}
+% Chỉ điền ở đây: trang bìa, trang đóng góp và bảng phân công ở phụ lục đều lấy từ 4 dòng này.
+% Phần trăm viết là 25\% (có dấu \), tổng bốn người bằng 100\%.
+\newcommand{\Person}[4]{%
+  \expandafter\def\csname person@name@#1\endcsname{#2}%
+  \expandafter\def\csname person@id@#1\endcsname{#3}%
+  \expandafter\def\csname person@pct@#1\endcsname{#4}}
+\newcommand{\PersonName}[1]{\csname person@name@#1\endcsname}
+\newcommand{\PersonID}[1]{\csname person@id@#1\endcsname}
+\newcommand{\PersonPct}[1]{\csname person@pct@#1\endcsname}
+
+\Person{STC}{\todo{}}{\todo{MSSV}}{\todo{\%}}
+\Person{Wavefront}{Nguyễn Thị Ngọc Nhi}{2670347}{\todo{\%}}
+\Person{BAstar}{\todo{}}{\todo{MSSV}}{\todo{\%}}
+\Person{Benchmark}{\todo{}}{\todo{MSSV}}{\todo{\%}}

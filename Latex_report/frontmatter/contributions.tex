@@ -1,0 +1,25 @@
+% ĐÓNG GÓP CỦA CÁC THÀNH VIÊN. Tên và % lấy từ config/metadata.tex.
+% Cột "Công việc chính" dựa trên lịch sử commit; mỗi người tự kiểm tra dòng của mình.
+\chapter*{Đóng góp của các thành viên}
+\addcontentsline{toc}{chapter}{Đóng góp của các thành viên}
+
+\begin{table}[H]
+\centering
+\caption{Phần phụ trách và công việc chính của từng thành viên.}
+\label{tab:contributions}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{2.8cm}Xr@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Phụ trách} & \textbf{Công việc chính} & \textbf{\%} \\
+\midrule
+\PersonName{STC} \newline {\footnotesize\texttt{}} & STC, STC-Opt &
+Cài đặt STC và STC-Opt; mô-đun lưới và metric dùng chung; thực nghiệm riêng và animation của STC & \PersonPct{STC} \\
+\PersonName{Wavefront} \newline {\footnotesize\texttt{}} &Wavefront, Wavefront-Opt &
+Cài đặt Wavefront và Wavefront-Opt; dựng khung mã nguồn ban đầu; thực nghiệm riêng và demo của Wavefront; viết các mục Wavefront, Wavefront-Opt & \PersonPct{Wavefront} \\
+\PersonName{BAstar} \newline {\footnotesize\texttt{}} & \BA{}, \BA-Opt &
+Cài đặt \BA{} và \BA-Opt; dựng khung báo cáo \LaTeX; viết các mục \BA{}, \BA-Opt & \PersonPct{BAstar} \\
+\PersonName{Benchmark} \newline {\footnotesize\texttt{}} & Benchmark, tích hợp &
+Bộ bản đồ và benchmark chung; lời giải tối ưu để đối chiếu; kiểm thử chung; thống kê, bảng và đồ thị;  & \PersonPct{Benchmark} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
