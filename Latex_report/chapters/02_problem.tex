@@ -1,32 +1,110 @@
+% BẢN NHÁP CHƯƠNG 2, đủ cả chương: chép đè lên Latex_report/chapters/02_problem.tex.
+% Chép kèm: np_quy_dan.png vào Latex_report/figures/; nội dung refs_them.bib vào cuối Latex_report/refs.bib.
 % MỤC 3.2 ĐIỂM 1: input, output, hàm mục tiêu, ràng buộc; độ khó kèm trích dẫn hoặc phác thảo quy dẫn
 \chapter{Phát biểu bài toán và độ khó}
 \label{ch:problem}
 
 \section{Input và output}
+Bản đồ là một lưới $R \times C$ ô vuông, mỗi ô là ô tự do hoặc vật cản. Robot chiếm đúng một ô và di chuyển theo bốn hướng. Hai ô \emph{kề nhau} nếu chung một cạnh, tức khoảng cách Manhattan bằng 1.
 \begin{definition}[Bài toán phủ trên lưới]
-\todo{Input: lưới $R \times C$, tập ô tự do $F$, ô xuất phát $s \in F$.}
+\label{def:ccpp}
+\textbf{Input:} lưới $R \times C$, tập ô tự do $F \subseteq \{0, \dots, R-1\} \times \{0, \dots, C-1\}$, ô xuất phát $s \in F$ và hệ số quay $\lambda \ge 0$.
 
-\todo{Output: đường đi $P = (p_0, \dots, p_L)$ với $p_0 = s$.}
+\textbf{Output:} đường đi $P = (p_0, p_1, \dots, p_L)$ thoả các ràng buộc ở Mục~\ref{sec:constraints} và có chi phí $E(P)$ nhỏ nhất.
 \end{definition}
+Gọi $F_s \subseteq F$ là tập ô đến được từ $s$ qua các ô tự do kề nhau, và $n = |F_s|$. Robot không thể tới các ô trong $F \setminus F_s$, nên bài toán chỉ xét $F_s$. Đường đi không cần quay về $s$.
 
 \section{Ràng buộc}
-\todo{Mỗi bước sang ô kề theo 4 hướng: $p_t \in F$ và $\lVert p_t - p_{t-1} \rVert_1 = 1$.}
+\label{sec:constraints}
+\begin{enumerate}
+  \item \textbf{Xuất phát}: $p_0 = s$.
+  \item \textbf{Di chuyển}: với mọi $1 \le t \le L$, $p_t \in F$ và $\lVert p_t - p_{t-1} \rVert_1 = 1$. Robot được phép đi lại ô cũ.
+  \item \textbf{Phủ hết}: $\{p_0, \dots, p_L\} = F_s$.
+\end{enumerate}
+Vì $F_s$ liên thông nên luôn có đường đi thoả cả ba ràng buộc, chẳng hạn đường duyệt theo chiều sâu có quay lui. Tuy vậy, STC và \BA{} bản gốc không đảm bảo ràng buộc thứ ba trên mọi bản đồ (Chương~\ref{ch:analysis}). Vì vậy, thực nghiệm luôn báo cáo \emph{độ phủ} trước, và chỉ so chi phí giữa các đường đi đã phủ hết (Mục~\ref{sec:fair}).
 
 \section{Hàm mục tiêu}
-\todo{Phủ tối đa số ô đến được từ $s$, sau đó giảm chi phí:}
 \begin{equation}
   E(P) = L + \lambda \cdot \Turns(P)
+  \label{eq:objective}
 \end{equation}
-\todo{Giải thích $L$, $\Turns(P)$, $\lambda$; định nghĩa độ phủ và overlap.}
+trong đó $L$ là số bước đi. Gọi $d_t = p_t - p_{t-1}$ là hướng của bước thứ $t$, số lần quay là
+\begin{equation}
+  \Turns(P) = \sum_{t=2}^{L} \tau(d_{t-1}, d_t), \qquad
+  \tau(d, d') =
+  \begin{cases}
+    0 & \text{nếu } d' = d \text{ (đi thẳng)},\\
+    2 & \text{nếu } d' = -d \text{ (quay đầu)},\\
+    1 & \text{nếu } d' \perp d \text{ (quay } 90^\circ\text{)}.
+  \end{cases}
+\end{equation}
+Cách đếm này giống Arkin và cộng sự~\cite{arkin2005turns}: quay $90^\circ$ tốn 1, quay đầu tốn 2. Hệ số $\lambda$ cho biết một lần quay $90^\circ$ tốn thời gian bằng bao nhiêu bước đi. Báo cáo dùng $\lambda = 2$ (lý do ở Mục~\ref{sec:measure}) và kiểm tra lại kết luận với các giá trị khác ở Mục~\ref{sec:lambda}.
+
+Với một đường đi bất kỳ, gọi $V(P) = \{p_0, \dots, p_L\}$ là tập ô đã phủ. Hai metric còn lại là
+\begin{equation}
+  \text{độ phủ} = \frac{|V(P)|}{n} \times 100\,\%, \qquad
+  \text{overlap} = \frac{(L + 1) - |V(P)|}{|V(P)|} \times 100\,\%.
+\end{equation}
+Đường đi phủ hết phải qua $n$ ô khác nhau nên $L \ge n - 1$; dấu bằng xảy ra khi và chỉ khi overlap bằng $0$. Do đó $E(P) \ge n - 1$ với mọi đường đi phủ hết.
 
 \section{Độ khó}
-\todo{Bài toán tổng quát là NP-hard \cite{arkin2000lawn}.}
+\label{sec:hardness}
+Arkin, Fekete và Mitchell~\cite{arkin2000lawn} chứng minh bài toán \emph{milling} (dao cắt phải nằm trong vùng cần phủ) là NP-hard khi vùng có lỗ, ngay cả với dao là hình vuông đơn vị. Chứng minh của họ quy từ chu trình Hamilton trên đồ thị lưới. Dưới đây, nhóm dùng cùng ý tưởng cho đúng bài toán ở Định nghĩa~\ref{def:ccpp}. Điểm khác là đường đi của nhóm có ô xuất phát cho trước và không cần khép kín.
 
-\todo{Phác thảo quy dẫn từ chu trình Hamilton trên đồ thị lưới: lưới có $n$ ô có tour phủ dài đúng $n$ khi và chỉ khi có chu trình Hamilton.}
+\emph{Đồ thị lưới} là đồ thị có đỉnh là một tập hữu hạn ô, hai đỉnh nối nhau khi hai ô kề nhau. Itai, Papadimitriou và Szwarcfiter~\cite{itai1982hamilton} chứng minh: quyết định một đồ thị lưới có chu trình Hamilton hay không là NP-complete.
+
+\begin{theorem}
+\label{thm:np-complete}
+Cho $F$, $s$ và số nguyên $k$. Bài toán quyết định ``có đường đi phủ hết $F_s$ từ $s$ với $L \le k$ hay không'' là NP-complete.
+\end{theorem}
+\begin{proof}
+\emph{Thuộc NP.} Đi vòng quanh một cây khung của $F_s$ cho một đường phủ hết dài không quá $2(n-1)$. Nếu $k \ge 2(n-1)$ thì câu trả lời luôn là có. Nếu không, chính đường đi là chứng cứ, dài dưới $2(n-1)$ bước, và kiểm tra được trong thời gian đa thức.
+
+\emph{NP-hard.} Cho đồ thị lưới $G$ có $m$ đỉnh. Nếu $G$ không liên thông hoặc $m < 4$ thì $G$ không có chu trình Hamilton. Ngược lại, gọi $v = (r, c)$ là ô trái nhất trong hàng trên cùng của $G$. Ô phía trên và bên trái $v$ không thuộc $G$, nên $v$ có nhiều nhất hai ô kề: $a = (r, c+1)$ và $b = (r+1, c)$. Nếu thiếu một trong hai thì $G$ không có chu trình Hamilton.
+
+Nếu có đủ cả hai, thêm ô $t = (r-1, c+1)$ nằm ngay trên $a$ (Hình~\ref{fig:np-reduction}). Vì $t$ nằm phía trên hàng trên cùng nên trong $G$ nó chỉ kề $a$. Đặt $F = G \cup \{t\}$, $s = v$, $k = m$; các ô khác là vật cản. Vì $G$ liên thông nên lưới bao quanh có kích thước đa thức theo $m$. Ta chứng minh $G$ có chu trình Hamilton khi và chỉ khi có đường phủ hết $F$ từ $v$ với $L \le m$.
+
+($\Rightarrow$) Đỉnh $v$ có đúng hai ô kề nên chu trình Hamilton phải dùng cạnh $va$. Bỏ cạnh này, ta được đường đi từ $v$ qua mọi ô của $G$ và kết thúc ở $a$, dài $m - 1$ bước. Đi thêm một bước sang $t$ thì phủ hết $F$ với đúng $m$ bước.
+
+($\Leftarrow$) Đường phủ hết $m + 1$ ô với không quá $m$ bước phải đi qua mỗi ô đúng một lần. Ô $t$ chỉ kề $a$ và không phải ô xuất phát, nên $t$ là ô cuối và ô ngay trước nó là $a$. Bỏ $t$, phần còn lại là đường Hamilton của $G$ từ $v$ tới $a$. Vì $v$ kề $a$, nối hai đầu lại ta được chu trình Hamilton.
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{np_quy_dan}
+  \caption{Phép quy dẫn trong Định lý~\ref{thm:np-complete}. Trái: đồ thị lưới $G$ và một chu trình Hamilton; cạnh $va$ (nét đứt) luôn thuộc chu trình. Phải: bản đồ sau khi thêm ô $t$; bỏ cạnh $va$ và đi thêm một bước sang $t$ cho đường phủ mỗi ô đúng một lần.}
+  \label{fig:np-reduction}
+\end{figure}
+
+Định lý~\ref{thm:np-complete} là trường hợp $\lambda = 0$ của Định nghĩa~\ref{def:ccpp}, nên tìm đường đi có $E$ nhỏ nhất là \textbf{NP-hard}. Phép quy dẫn này chỉ nói về độ dài; nhóm không chứng minh riêng cho $\lambda = 2$ cố định. Tuy vậy, chỉ xét số lần quay thì bài toán cũng khó: Arkin và cộng sự~\cite{arkin2005turns} chứng minh milling với số lần quay ít nhất là NP-complete, kể cả khi vùng phủ gồm các ô vuông và dao chỉ đi song song với hai trục.
+
+Vì vậy, không có thuật toán đa thức luôn tìm được lời giải tối ưu, trừ khi P $=$ NP. Báo cáo chỉ tính lời giải tối ưu trên bản đồ tối đa 16 ô (Mục~\ref{sec:gap}); với bản đồ lớn hơn, cả ba thuật toán đều là heuristic.
 
 \section{Thuật toán xấp xỉ}
 \label{sec:approximation}
 % ĐỀ, CHỦ ĐỀ 6: "milling/lawn mowing NP-hard và ý tưởng xấp xỉ (Arkin et al. 2000)"
-\todo{Ý tưởng thuật toán xấp xỉ cho milling và lawn mowing \cite{arkin2000lawn}, và cho số lần quay \cite{arkin2005turns}.}
+Một thuật toán là \emph{xấp xỉ $\alpha$} nếu luôn cho lời giải có chi phí không quá $\alpha$ lần tối ưu. Cách đơn giản nhất trên lưới là đi vòng quanh một cây khung: đường đi dài không quá $2(n-1)$, trong khi mọi đường phủ hết dài ít nhất $n-1$, nên đây là xấp xỉ $2$ về độ dài. Các kết quả dưới đây xét đường đi khép kín; $\mathrm{OPT}$ là chi phí của đường khép kín tốt nhất.
 
-Trong ba thuật toán của báo cáo, \textbf{Wavefront} có cận xấp xỉ về độ dài: đường đi dài không quá $\lceil \log_2 n \rceil + 1$ lần đường phủ ngắn nhất, với $n$ là số ô đến được từ $s$ (Định lý~\ref{thm:wavefront-ratio}). \todo{Đảm bảo về độ dài của STC và \BA.}
+\paragraph{Milling: xấp xỉ 2.5 \cite{arkin2000lawn}.}
+Dao không được ra khỏi vùng cần phủ. Thuật toán gồm ba bước:
+\begin{enumerate}
+  \item \emph{Đi dọc biên}: cho dao đi sát biên của vùng. Tổng độ dài phần này không quá $\mathrm{OPT}$.
+  \item \emph{Quét bên trong}: phủ phần còn lại bằng các dải ngang rộng bằng dao, không chồng nhau. So sánh diện tích cho thấy tổng độ dài các dải cũng không quá $\mathrm{OPT}$.
+  \item \emph{Nối lại}: đầu mút các dải chia mỗi đường biên thành các đoạn, xếp xen kẽ vào hai nhóm. Đi lại nhóm ngắn hơn, tốn không quá $\mathrm{OPT}/2$.
+\end{enumerate}
+Sau bước 3, mọi đỉnh của đồ thị có bậc 4 và đồ thị liên thông, nên có chu trình Euler. Chu trình này phủ hết vùng và dài không quá $(1 + 1 + \frac{1}{2})\,\mathrm{OPT} = 2.5\,\mathrm{OPT}$.
+
+\paragraph{Lawn mowing: xấp xỉ $3 + \varepsilon$ \cite{arkin2000lawn}.}
+Dao được phép ra ngoài vùng cần phủ. Thuật toán lấy tâm của mọi ô có chạm vào vùng rồi giải xấp xỉ bài toán người bán hàng (TSP) trên các tâm đó. Chu trình qua mọi tâm chắc chắn phủ hết vùng. Ngược lại, từ đường tối ưu dài $\mathrm{OPT}$ luôn dựng được chu trình qua mọi tâm dài không quá $3\,\mathrm{OPT} + 6$. TSP trong mặt phẳng có thể xấp xỉ tới $1 + \varepsilon$, từ đó có hệ số $3 + \varepsilon$ (bỏ qua hằng số cộng thêm).
+
+\paragraph{Ít lần quay: xấp xỉ 3.75 \cite{arkin2005turns}.}
+Với vùng gồm các ô vuông đơn vị, thuật toán phủ vùng bằng số dải thẳng ít nhất, ghép cặp các đầu mút dải với chi phí quay nhỏ nhất để được một tập chu trình, rồi gộp chúng thành một đường. Tập chu trình có số lần quay không quá $2.5\,\mathrm{OPT}$. Mỗi chu trình có ít nhất 4 lần quay và mỗi lần gộp thêm không quá 2, nên bước gộp nhân số lần quay với không quá $1.5$, thành $3.75\,\mathrm{OPT}$. STC-Opt giảm số lần quay theo hướng tương tự: chọn cây khung có nhiều đoạn thẳng (Chương~\ref{ch:extensions}).
+
+\paragraph{Ba thuật toán trong báo cáo.}
+Chỉ nói về độ dài $L$, không thuật toán nào trong ba thuật toán có đảm bảo về số lần quay:
+\begin{itemize}
+  \item \textbf{STC} đi qua mỗi ô của các khối $2 \times 2$ trống đúng một lần, nên độ dài là tối ưu \emph{trên phần nó phủ được}. Nếu mọi ô của $F_s$ đều thuộc các khối mà STC đi tới, chẳng hạn khi mỗi ô được chia thành $2 \times 2$ ô nhỏ, thì $L = n - 1$, đúng bằng cận dưới. Trên bản đồ khác, STC bỏ sót ô nên không phải thuật toán xấp xỉ cho Định nghĩa~\ref{def:ccpp}.
+  \item \textbf{Wavefront} phủ hết trên mọi bản đồ, với $L$ không quá $\lceil \log_2 n \rceil + 1$ lần đường phủ ngắn nhất (Định lý~\ref{thm:wavefront-ratio}).
+  \item \textbf{\BA}: nhóm chưa có cận hằng số hay cận logarit, chỉ có cận hiển nhiên $L \le (B + 1)(n - 1)$ với $B$ là số lần quay lui. Các bước quét cộng lại không quá $n - 1$ vì mỗi bước phủ một ô mới; mỗi đường quay lui là đường đi đơn qua các ô đã phủ nên cũng dài không quá $n - 1$.
+\end{itemize}
+Các cận này là cho trường hợp xấu nhất. Khoảng cách thực tế tới lời giải tối ưu được đo ở Mục~\ref{sec:gap}.
