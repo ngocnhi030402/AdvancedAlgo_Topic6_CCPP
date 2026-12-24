@@ -26,9 +26,12 @@ target_include_directories(ccpp_core PUBLIC include)
 add_executable(demo experiments/make_demo.cpp)                  # one algorithm on one map
 add_executable(run_experiments experiments/run_experiments.cpp) # the benchmark of all algorithms
 add_executable(bench_stc experiments/bench_stc.cpp)             # the experiments of STC
+add_executable(bench_wavefront experiments/bench_wavefront.cpp) # the experiments of Wavefront
 target_link_libraries(demo PRIVATE ccpp_core)
 target_link_libraries(run_experiments PRIVATE ccpp_core)
 target_link_libraries(bench_stc PRIVATE ccpp_core)
+find_package(Threads REQUIRED)
+target_link_libraries(bench_wavefront PRIVATE ccpp_core Threads::Threads)
 
 # ---- Tests: tests/NAME.cpp for every NAME. GoogleTest is downloaded the first time.
 include(FetchContent)
