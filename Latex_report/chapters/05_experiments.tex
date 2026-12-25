@@ -67,7 +67,7 @@ Với \textbf{STC-Opt}, các tham số (\texttt{max\_passes}, \texttt{multi\_ini
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{lllrX}
 \toprule
-Loại & Bản đồ & Rộng $\times$ cao & Số ô tự do & Đặc điểm \\
+Loại & Bản đồ & Rộng $\times$ cao & Số ô đến được & Đặc điểm \\
 \midrule
 Phòng      & \texttt{room-64-64-8}            & $64 \times 64$   & 3\,232  & Phòng nhỏ, cửa rộng 1 ô \\
            & \texttt{room-64-64-16}           & $64 \times 64$   & 3\,646  & Phòng lớn hơn, cửa rộng 1 ô \\
@@ -139,8 +139,11 @@ Mỗi thuật toán chạy từ cùng 10 ô xuất phát (seed cố định) tr�
 \paragraph{Kiểm định thống kê.}
 Kết luận ``A tốt hơn B'' dùng kiểm định Wilcoxon signed-rank \cite{wilcoxon1945} trên các cặp giá trị đo ở cùng một bản đồ. Vì có 12 cặp được kiểm định, giá trị $p$ được nhân với 12 (hiệu chỉnh Bonferroni). Khác biệt có ý nghĩa khi $p < 0.05$.
 
+\paragraph{Trung bình và trung vị.}
+Mức thay đổi của A so với B được tính riêng trên từng bản đồ là $(A - B)/B$, nên 25 bản đồ cho 25 giá trị. \emph{Trung bình} là tổng các giá trị này chia cho 25. \emph{Trung vị} là giá trị đứng giữa khi xếp theo thứ tự, ít bị ảnh hưởng bởi vài bản đồ cá biệt. \emph{Khoảng tứ phân vị} (IQR), ghi là $[Q_1; Q_3]$, chứa một nửa số bản đồ nằm giữa. Bảng~\ref{tab:wilcoxon} ghi trung vị kèm khoảng tứ phân vị; Bảng~\ref{tab:improved} ghi trung bình kèm khoảng tin cậy 95\,\%. Vì vậy hai bảng có thể cho hai số khác nhau cho cùng một cặp. Cũng vì tính trên từng bản đồ, trung bình này có thể hơi khác tỉ số giữa hai giá trị trung bình trong Bảng~\ref{tab:cost}.
+
 \paragraph{Đo thời gian và bộ nhớ.}
-Thời gian chạy là thời gian của cả lời gọi hàm, gồm cả bước tự kiểm tra đường đi bên trong một số bản cài đặt (khoảng 40--50\,\% thời gian của STC, dưới 10\,\% của \BA{}). Khi đo theo kích thước (Mục~\ref{sec:scaling}), mỗi phép đo dưới 1\,s được lặp 5 lần và lấy trung vị. Bộ nhớ đỉnh là lượng bộ nhớ động lớn nhất mà thuật toán cấp phát.
+Thời gian chạy là thời gian của cả lời gọi hàm, gồm cả bước tự kiểm tra đường đi bên trong một số bản cài đặt (trung bình khoảng 40--50\,\% thời gian của STC, dưới 10\,\% của \BA{}). Khi đo theo kích thước (Mục~\ref{sec:scaling}), mỗi phép đo dưới 1\,s được lặp 5 lần và lấy trung vị. Bộ nhớ đỉnh là lượng bộ nhớ động lớn nhất mà thuật toán cấp phát.
 
 % =====================================================================================================
 \section{So sánh ba thuật toán}
@@ -223,14 +226,14 @@ Cách đọc Bảng~\ref{tab:wilcoxon}: ở dòng đầu, chi phí của STC th�
 
 \begin{table}[htbp]
 \centering
-\caption{So sánh A với B trên 25 bản đồ. $\Delta$: trung vị của $(A - B)/B$, dấu âm nghĩa là A thấp hơn (tốt hơn). $A < B$: số bản đồ mà A thấp hơn B. $p$: kiểm định Wilcoxon signed-rank, đã nhân 12.}
+\caption{So sánh A với B trên 25 bản đồ. $\Delta$: trung vị và khoảng tứ phân vị $[Q_1; Q_3]$ của $(A - B)/B$ tính trên từng bản đồ, dấu âm nghĩa là A thấp hơn (tốt hơn). $A < B$: số bản đồ mà A thấp hơn B. $p$: kiểm định Wilcoxon signed-rank, đã nhân 12.}
 \label{tab:wilcoxon}
-\footnotesize\setlength{\tabcolsep}{4pt}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{llrrrrrr}
 \toprule
  & & \multicolumn{3}{c}{Chi phí $E$} & \multicolumn{3}{c}{Số lần quay} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
-A & B & $\Delta$ (\%) & $A < B$ & $p$ & $\Delta$ (\%) & $A < B$ & $p$ \\
+A & B & $\Delta$ [$Q_1$; $Q_3$] (\%) & $A < B$ & $p$ & $\Delta$ [$Q_1$; $Q_3$] (\%) & $A < B$ & $p$ \\
 \midrule
 \rows{wilcoxon}
 \bottomrule
@@ -369,10 +372,11 @@ Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Tr�
   \centering
   \includegraphics[width=0.75\textwidth]{fig3_loglog_scaling}
   \caption{STC: thời gian chạy và profiling}
+  \label{fig:stc-profiling}
 \end{figure}
 
 % Hình ba_star_scaling chưa có trên main; thêm lại khi có tệp, nếu không sẽ lỗi biên dịch.
-Số liệu profiling riêng của STC (\texttt{results/stc\_profiling.csv} và hình trên) được đo trên máy \textbf{Intel Core i7-11800H (8C/16T), 15.8\,GB RAM, Windows 11, \texttt{g++ 13.2.0} (Release)}, khác với máy trong Bảng~\ref{tab:machine} dùng cho benchmark chung. Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\,\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\,\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\,\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\,\%$ ($4.56$\,ms).
+Số liệu profiling riêng của STC (\texttt{results/stc\_profiling.csv} và Hình~\ref{fig:stc-profiling}) được đo trên máy \textbf{Intel Core i7-11800H (8C/16T), 15.8\,GB RAM, Windows 11, \texttt{g++ 13.2.0} (Release)}, khác với máy trong Bảng~\ref{tab:machine} dùng cho benchmark chung. Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\,\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\,\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\,\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\,\%$ ($4.56$\,ms).
 
 \begin{figure}[htbp]
   \centering
@@ -573,9 +577,9 @@ Trường hợp xấu điển hình là bản đồ hình răng lược $3 \time
 \section{Tóm tắt kết quả}
 \label{sec:summary}
 \begin{itemize}
-  \item Khi mọi thuật toán đều phủ hết, STC-Opt có chi phí thấp nhất và quay ít nhất trên cả 25 bản đồ.
+  \item Ở tỉ lệ 2, nơi mọi thuật toán đều phủ hết, STC-Opt có chi phí thấp nhất và quay ít nhất trên cả 25 bản đồ. Kết luận này không áp dụng cho bản đồ gốc, nơi STC chỉ phủ trung bình 17.6\,\%.
   \item Cả ba bản cải tiến đều giảm số lần quay so với bản gốc: STC-Opt \kq{improved}{27.6}\,\%, Wavefront-Opt \kq{improved}{22.5}\,\%, \BA{}-Opt \kq{improved}{4.9}\,\% (Mục~\ref{sec:improved}).
   \item Đổi lại, STC-Opt chạy chậm nhất: \kq{cost}{53.87}\,ms trên 100\,000 ô, so với \kq{cost}{1.95}\,ms của STC.
   \item Trên bản đồ gốc có tường hoặc cửa dày 1 ô, STC bỏ sót nhiều ô, còn Wavefront và \BA{}-Opt luôn phủ hết.
-  \item Wavefront-Opt và \BA{}-Opt có chi phí tương đương, nhưng Wavefront-Opt chạy nhanh hơn khoảng ba lần.
+  \item Chưa phát hiện khác biệt về chi phí giữa Wavefront-Opt và \BA{}-Opt ($p =$ \kq{wilcoxon}{1.000}), nhưng Wavefront-Opt chạy nhanh hơn khoảng ba lần.
 \end{itemize}

@@ -63,17 +63,25 @@ Nếu $p \in \mathcal{L}$ thì $\mu(p) \ge 1$, nên theo~\eqref{eq:ba-star-mu} �
 
 \textbf{\BA{} không đảm bảo phủ đủ}, vì $\mathcal{L}$ có thể rỗng khi vẫn còn ô chưa phủ. Hình~\ref{fig:ba-star-door} là một ví dụ có 13 ô. Robot xuất phát ở cửa rộng một ô và phủ hết nửa bên phải. Ô cửa vẫn còn ô kề phía Tây chưa phủ, nhưng hai ô chéo Tây Bắc và Tây Nam cũng chưa phủ, nên $b(s_5, s_4) = b(s_5, s_6) = 0$ và $\mu = 0$. Danh sách rỗng, robot dừng với độ phủ $7/13 \approx 53.8\,\%$.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.8\textwidth]{ba_star_door}
+  \includegraphics[width=0.65\textwidth]{ba_star_door}
   \caption{Xuất phát ở cửa (chấm đen). Trái: \BA{} dừng sớm và bỏ sót 6 ô (màu hồng). Phải: \BA-Opt (Mục~\ref{sec:ba-star-opt}) quay lại cửa và phủ hết. Nét đứt màu cam là đoạn quay lui.}
   \label{fig:ba-star-door}
 \end{figure}
 
 Trường hợp này cũng xảy ra trên bản đồ thật: ở tỉ lệ 2, \BA{} bỏ sót ô trên \texttt{Paris\_1\_256} từ cả mười ô xuất phát (Mục~\ref{sec:cost}).
+Ranh giới giữa vùng đã phủ và vùng bỏ sót (Hình~\ref{fig:ba-star-paris}) là các đoạn thẳng Bắc--Nam dài 30 đến 70 ô, phía Tây còn trống. Với mọi ô trên ranh giới, kể cả ở hai đầu, hai ô chéo Tây Bắc và Tây Nam cũng chưa phủ, nên $\mu = 0$ và $\mathcal{L}$ rỗng. Từ chín ô xuất phát, \BA{} bỏ sót cùng một vùng 3\,452 ô (độ phủ 98.2\,\%); từ ô còn lại, \BA{} chỉ phủ 11.1\,\%.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.66\textwidth]{ba_star_paris}
+  \caption{\BA{} trên \texttt{Paris\_1\_256} ở tỉ lệ 2. Xanh: đã phủ; đỏ: bị bỏ sót; đen: vật cản; trắng: ô không đến được; chấm vàng: ô xuất phát. Trái: ô xuất phát cho độ phủ 11.1\,\%. Phải: một trong chín ô xuất phát cho độ phủ 98.2\,\%.}
+  \label{fig:ba-star-paris}
+\end{figure}
 
 \subsection{Tổng hợp đảm bảo}
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Loại đảm bảo của từng thuật toán}
 \begin{tabularx}{\textwidth}{lXX}

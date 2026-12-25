@@ -132,7 +132,9 @@ def compare(tables):
         row = [NAMES[a], NAMES[b]]
         for column in ("cost", "turns100"):
             x, y = tables[column][a], tables[column][b]
-            row += [signed(100 * (x / y - 1).median()), f"{(x < y).sum()}/{len(x)}", p_value(x, y)]
+            change = 100 * (x / y - 1)  # one value per map
+            q1, median, q3 = (signed(q) for q in change.quantile([0.25, 0.5, 0.75]))
+            row += [f"{median} [{q1}; {q3}]", f"{(x < y).sum()}/{len(x)}", p_value(x, y)]
         rows.append(row)
     write("wilcoxon", rows)
 

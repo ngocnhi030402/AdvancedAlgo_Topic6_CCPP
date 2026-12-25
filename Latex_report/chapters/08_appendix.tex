@@ -2,12 +2,13 @@
 \chapter{Phân công và đóng góp}
 \label{app:contributions}
 % Mỗi người phải có commit bằng tài khoản riêng và trình bày ít nhất 4 phút trong video.
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Phân công theo thành viên}
-\begin{tabularx}{\textwidth}{lXXXr}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\hsize=1.05\hsize}X>{\hsize=1.3\hsize}X>{\hsize=0.65\hsize}Xr}
 \toprule
-Thành viên & Mã nguồn & Báo cáo & Video & Đóng góp (\%) \\
+Thành viên & Mã nguồn & Báo cáo & Video & \% \\
 \midrule
 \PersonName{STC} & STC, STC-Opt và kiểm thử; lưới và metric dùng chung; đo đạc, đồ thị và animation riêng của STC & Các mục STC và STC-Opt ở Chương~\ref{ch:algorithms}--\ref{ch:extensions} & \todo{} & \PersonPct{STC} \\
 \PersonName{Wavefront} & Wavefront, Wavefront-Opt, kiểm thử và đo đạc riêng của Wavefront & Các mục Wavefront và Wavefront-Opt ở Chương~\ref{ch:introduction}, \ref{ch:algorithms}--\ref{ch:conclusion}; cận xấp xỉ của Wavefront ở Mục~\ref{sec:approximation}; Phụ lục~\ref{app:wavefront} & \todo{} & \PersonPct{Wavefront} \\
@@ -70,11 +71,11 @@ Lệnh đầu sinh \texttt{results/ba\_star\_ablation.csv} và \texttt{results/b
 \chapter{Số liệu bổ sung của benchmark}
 \label{app:extra}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Chi phí $E/n$ và số lần quay trên 100 ô ở tỉ lệ 2, theo loại bản đồ (trong ngoặc: số bản đồ)}
 \label{tab:bytype}
-\footnotesize
+\small\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{lrrrrr}
 \toprule
 Thuật toán & Phòng (7) & Mê cung (7) & Kho hàng (1) & Văn phòng (5) & Ngẫu nhiên (5) \\
@@ -88,11 +89,11 @@ Thuật toán & Phòng (7) & Mê cung (7) & Kho hàng (1) & Văn phòng (5) & Ng
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Thứ hạng theo $E = L + \lambda \cdot \Turns$ trung bình trên 25 bản đồ, tốt nhất đứng trước}
 \label{tab:lambda}
-\footnotesize
+\small\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{rl}
 \toprule
 $\lambda$ & Thứ hạng \\
@@ -102,11 +103,11 @@ $\lambda$ & Thứ hạng \\
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Kết quả trên năm bản đồ phòng và mê cung ở năm tỉ lệ (dấu --: có lần chạy không phủ hết). Thời gian: thời gian chạy, ms trên 100\,000 ô.}
 \label{tab:resolutionfull}
-\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.9}
+\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{rlrrrrrr}
 \toprule
 Tỉ lệ & Thuật toán & Độ phủ (\%) & $L/(n-1)$ & Quay/100 ô & Overlap (\%) & $E/n$ & Thời gian \\
@@ -121,11 +122,11 @@ Tỉ lệ & Thuật toán & Độ phủ (\%) & $L/(n-1)$ & Quay/100 ô & Overlap
 Mục~\ref{sec:wavefront-ablation} dùng 17 bản đồ: \texttt{8room\_000} (cỡ 256, 512), \texttt{16room\_000} (128--512), \texttt{32room\_000} (64--512), \texttt{maze512-2-0} (512), \texttt{maze512-4-0} (256, 512), \texttt{maze512-8-0} (128--512) và \texttt{floorplan\_office} (64, 128). Bản đồ phòng và mê cung ở các cỡ nhỏ được hạ độ phân giải từ bản gốc $512 \times 512$, có giữ lại tường. Bảng~\ref{tab:wavefront-resolution} ghi kết quả của ba bản đồ đại diện; số liệu đầy đủ nằm trong \texttt{results/wavefront\_summary.md}.
 
 % Nguồn: results/wavefront_metrics.csv
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Wavefront theo độ phân giải: trung vị (khoảng tứ phân vị) của 30 ô xuất phát. Mọi lượt chạy đều phủ $100\,\%$ số ô đến được; $n$ là số ô đến được.}
 \label{tab:wavefront-resolution}
-\footnotesize\setlength{\tabcolsep}{4pt}
+\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.55}
 \begin{tabular}{lrrlrrr}
 \toprule
 Bản đồ & Cỡ & $n$ & Biến thể & Độ dài & Số lần quay & Overlap (\%) \\
@@ -157,14 +158,15 @@ Bản đồ & Cỡ & $n$ & Biến thể & Độ dài & Số lần quay & Overlap
 Độ phân giải càng cao thì overlap càng thấp: trên \texttt{32room\_000}, overlap của Wavefront giảm từ $45.1\,\%$ ở cỡ $64$ xuống $4.2\,\%$ ở cỡ $512$. Lý do là robot ít bị kẹt hơn: số lần kẹt trung vị chia cho $n$ giảm từ $12.2\,\%$ xuống $0.5\,\%$. Cũng trên bản đồ này, Wavefront-Opt giảm $16.2\,\%$ số lần quay ở cỡ $64$ và $48.7\,\%$ ở cỡ $512$.
 
 \chapter{Khai báo sử dụng công cụ AI}
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Công cụ AI đã dùng}
-\begin{tabularx}{\textwidth}{lXX}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.2cm}>{\hsize=0.75\hsize}X>{\hsize=1.25\hsize}X}
 \toprule
 Công cụ & Phạm vi sử dụng & Nhóm đã kiểm chứng bằng cách nào \\
 \midrule
-Claude Code (Anthropic) & Phần benchmark: hỗ trợ viết mã đo, sinh bản đồ, tính tối ưu, kiểm thử, script thống kê và đồ thị; hỗ trợ soạn thảo các mục báo cáo tương ứng; hỗ trợ làm slide và trang demo của cả nhóm & Toàn bộ kiểm thử đạt; 24 lỗi được cố ý cài vào mã và bộ kiểm thử phát hiện cả 24; 168 đường đi được đếm lại bằng một chương trình viết riêng, không có sai khác; không lần chạy nào tốt hơn lời giải tối ưu; số liệu trên slide được đối chiếu với các bảng của báo cáo. \todo{thành viên phụ trách xác nhận đã đọc và giải thích được mã} \\
+Claude Code (Anthropic) & Phần benchmark: hỗ trợ viết mã đo, sinh bản đồ, tính tối ưu, kiểm thử, script thống kê và đồ thị; hỗ trợ soạn thảo các mục báo cáo tương ứng; hỗ trợ làm slide và trang demo của cả nhóm & Toàn bộ kiểm thử đạt; 24 lỗi được cố ý cài vào mã và bộ kiểm thử phát hiện cả 24; 168 đường đi được đếm lại bằng một chương trình viết riêng, không có sai khác; không lần chạy nào tốt hơn lời giải tối ưu; số liệu trên slide được đối chiếu với các bảng của báo cáo. Tuấn đã đọc lại và giải thích được mã \\
 % Bản nháp cho phần Wavefront, người phụ trách kiểm tra lại trước khi nộp.
 Claude Code (Anthropic) & Phần Wavefront: hỗ trợ viết unit test, debug mã nguồn, vẽ hình, tạo slide và animation & Toàn bộ kiểm thử đạt; trên 400 bản đồ ngẫu nhiên với 9 cấu hình, đường đi trùng từng bước với một bản cài đặt đơn giản viết riêng để đối chiếu; luôn đi tới ô chưa phủ gần nhất, dùng trong chứng minh, cũng được kiểm thử; 2550 lượt chạy trên 17 bản đồ đều phủ 100\%, không có bước đi sai \\
 Antigravity (Google) & Phần STC, STC-Opt và Chương 1: hỗ trợ triển khai mã C++17, unit test, benchmark riêng, sinh đồ thị/animation và soạn nháp các mục báo cáo STC/STC-Opt, Chương 1 & \todo{Khánh tự xác nhận đã đọc lại, kiểm chứng kết quả (6/6 CTest, 265 lượt chạy, đối chiếu công thức turns và optimal nhánh cận 8/8)} \\
@@ -175,7 +177,7 @@ Claude Code (Anthropic) & Phần \BA{} và Chương~\ref{ch:problem}: hỗ trợ
 
 \chapter{Nguồn mã và dữ liệu}
 \label{app:sources}
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Dữ liệu và thư viện lấy từ bên ngoài}
 \small
