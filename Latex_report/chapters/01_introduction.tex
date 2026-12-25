@@ -3,7 +3,7 @@
 \label{ch:introduction}
 
 \section{Động cơ}
-\todo{Robot hút bụi, cắt cỏ cần đi qua mọi vị trí. Vì sao số lần quay quan trọng.}
+\emph{Complete Coverage Path Planning} (CCPP) yêu cầu một robot di động đi qua toàn bộ vùng không gian tự do trong môi trường có vật cản, xuất hiện trực tiếp trong robot hút bụi, máy cắt cỏ tự hành, phun thuốc nông nghiệp và khảo sát bề mặt. Trên thực tế, ngoài việc đạt độ phủ $100\,\%$ và hạn chế đi lặp lại (\emph{overlap}), \textbf{số lần quay} là yếu tố ảnh hưởng lớn đến thời gian hoàn thành và năng lượng: khi robot phải giảm tốc, xoay tại chỗ rồi tăng tốc lại, một lần quay $90^\circ$ tốn thời gian tương đương khoảng $1.4$--$2.8$ bước đi thẳng (với mô hình robot trong TMSTC$^*$~\cite{lu2023tmstc}: vận tốc $0.5$\,m/s, tốc độ xoay $0.8$\,rad/s, ô lưới $0.5$\,m). Do đó, mục tiêu thực tế của CCPP không chỉ là đường đi ngắn mà là giảm tổng chi phí kết hợp độ dài và số lần quay~\cite{arkin2005turns}.
 
 \section{Các hướng tiếp cận}
 Theo khảo sát của Galceran và Carreras~\cite{galceran2013survey}, các phương pháp CCPP kinh điển có thể phân thành ba nhóm chính:
@@ -21,15 +21,15 @@ Về mặt lý thuyết, bài toán phủ tối ưu tổng quát (\emph{lawn mow
 \toprule
  & STC \cite{gabriely2001stc} & Wavefront \cite{zelinsky1993planning} & \BA{} \cite{viet2013bastar} \\
 \midrule
-Ý tưởng            & \todo{} & Lan khoảng cách từ ô đích, phủ từ xa về gần; khi kẹt thì đi tới ô chưa phủ gần nhất & \todo{} \\
-Cần bản đồ trước   & \todo{} & Có, để lan khoảng cách & \todo{} \\
-Điểm mạnh          & \todo{} & Phủ mọi ô đến được trên mọi bản đồ, kể cả khi cửa chỉ rộng một ô & \todo{} \\
-Điểm yếu           & \todo{} & Có đoạn đi lại ô cũ, nhiều nhất ở mê cung hẹp; quay nhiều nếu không phạt lần quay & \todo{} \\
+Ý tưởng            & Gom các khối $2\times 2$ thành ô lớn, dựng cây khung và đi vòng sát biên cây & Lan khoảng cách từ ô đích, phủ từ xa về gần; khi kẹt thì đi tới ô chưa phủ gần nhất & Quét zig-zag cho tới khi kẹt, chọn điểm quay lui trong $\mathcal{L}$ rồi dùng \Astar{} đi tới đó \\
+Cần bản đồ trước   & Có (bản đồ offline để xây dựng lưới thô và cây khung) & Có, để lan khoảng cách & Không (bản đồ khám phá dần trong lúc quét) \\
+Điểm mạnh          & Thời gian $O(N)$, phủ đúng 1 lần ($0\,\%$ overlap) trên mọi ô lớn trống; dễ tối ưu số lần quay qua cây khung & Phủ mọi ô đến được trên mọi bản đồ, kể cả khi cửa chỉ rộng một ô & Hoạt động online, tạo nhiều đoạn thẳng tự nhiên khi vùng mở rộng \\
+Điểm yếu           & Bỏ sót mọi khối $2\times 2$ chạm vật cản; có thể kẹt một phòng khi cửa rộng 1 ô & Có đoạn đi lại ô cũ, nhiều nhất ở mê cung hẹp; quay nhiều nếu không phạt lần quay & Chi phí quay lui lớn trong kho/mê cung; bản gốc có thể dừng sớm khi $\mathcal{L}$ rỗng \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\todo{Phản biện: khi nào mỗi hướng thất bại, paper gốc giả định gì mà thực tế không đúng.}
+\textbf{Phản biện giả định của các bài báo gốc:} STC~\cite{gabriely2001stc} giả định kích thước công cụ bằng đúng một ô con và biên vật cản căn theo bội số $2\times 2$; trong bản đồ thực tế có tường hoặc cửa dày 1 ô (như MovingAI \texttt{room-32-32-4}), giả định này bị phá vỡ làm độ phủ giảm xuống dưới $1\,\%$. Wavefront~\cite{zelinsky1993planning} giả định có bản đồ chính xác trước và không phạt trực tiếp chi phí quay trong hàm chọn ô gốc, dẫn đến nhiều lần xoay thừa và phát sinh overlap khi thoát kẹt bằng BFS. \BA~\cite{viet2013bastar} chuyển động trực tuyến trên lưới nhưng tiêu chí quay lui gốc không xét chi phí đường đi và có thể bỏ sót vùng chưa phủ khi danh sách $\mathcal{L}$ rỗng sớm (như trên \texttt{Paris\_1\_256} ở Chương~\ref{ch:experiments}).
 
 \section{Đóng góp của nhóm}
 \begin{itemize}
