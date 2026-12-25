@@ -128,9 +128,9 @@ Trên bộ thực nghiệm riêng của STC, STC-Opt giảm số lần quay so v
 % Phần của Wavefront. Nguồn: results/wavefront_summary.md
 Trên 17 bản đồ riêng của Wavefront (Mục~\ref{sec:wavefront-ablation}), Wavefront-Opt giảm trung bình $23.1\%$ số lần quay (thấp hơn/bằng/cao hơn: 15/0/2, $p = 1.5 \times 10^{-4}$), dài thêm $4.7\%$ (1/0/16, $p = 3.1 \times 10^{-5}$) và giảm $5.2\%$ chi phí (15/0/2, $p = 1.7 \times 10^{-3}$). Các giá trị $p$ này chưa hiệu chỉnh và lạc quan, vì 17 bản đồ chỉ là 7 bản đồ gốc ở nhiều độ phân giải; gộp còn 7 mẫu thì $p$ lần lượt là $0.031$, $0.016$ và $0.11$. Kết hợp với benchmark chung, nhóm kết luận Wavefront-Opt giảm số lần quay, nhưng chưa đủ bằng chứng là giảm chi phí $E$.
 
-Cả ba bản cải tiến đều giảm số lần quay một cách có ý nghĩa thống kê ($p < 0.001$), nhưng lợi ích về chi phí $E$ (Bảng~\ref{tab:wilcoxon}) khác nhau:
+Cả ba bản cải tiến đều giảm số lần quay một cách có ý nghĩa thống kê ($p < 0.001$), nhưng lợi ích về chi phí $E$ khác nhau. Các con số dưới đây là trung bình trên 25 bản đồ, còn Bảng~\ref{tab:wilcoxon} ghi trung vị nên giá trị khác.
 \begin{itemize}
-  \item \textbf{STC-Opt}: số lần quay giảm \kq{improved}{27.6}\,\%, chi phí giảm \kq{wilcoxon}{4.7}\,\%. Chi phí giảm ít hơn vì các lần quay chỉ chiếm khoảng một phần tư chi phí của STC.
-  \item \textbf{Wavefront-Opt}: số lần quay giảm \kq{improved}{22.5}\,\% nhưng đường đi dài thêm \kq{improved}{6.5}\,\%, nên không phát hiện khác biệt về chi phí ($p =$ \kq{wilcoxon}{1.000}).
-  \item \textbf{\BA{}-Opt}: số lần quay giảm \kq{improved}{4.9}\,\%, độ dài giảm \kq{improved}{4.6}\,\%, chi phí giảm \kq{wilcoxon}{3.9}\,\%. Bản này còn phủ hết \texttt{Paris\_1\_256}, nơi bản gốc bỏ sót.
+  \item \textbf{STC-Opt}: số lần quay giảm \kq{improved}{27.6}\,\%, chi phí giảm \kq{improved}{7.1}\,\%. Chi phí giảm ít hơn vì các lần quay chỉ chiếm khoảng một phần tư chi phí của STC.
+  \item \textbf{Wavefront-Opt}: số lần quay giảm \kq{improved}{22.5}\,\% nhưng đường đi dài thêm \kq{improved}{6.5}\,\%. Chi phí chỉ giảm \kq{improved}{1.4}\,\%, chưa đủ để kết luận là khác biệt ($p =$ \kq{improved}{1.000}).
+  \item \textbf{\BA{}-Opt}: số lần quay giảm \kq{improved}{4.9}\,\%, độ dài giảm \kq{improved}{4.6}\,\%, chi phí giảm \kq{improved}{4.7}\,\%. Bản này còn phủ hết \texttt{Paris\_1\_256}, nơi bản gốc bỏ sót.
 \end{itemize}

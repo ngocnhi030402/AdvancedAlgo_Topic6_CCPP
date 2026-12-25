@@ -12,7 +12,7 @@ Thành viên & Mã nguồn & Báo cáo & Video & Đóng góp (\%) \\
 \PersonName{STC} & STC, STC-Opt và kiểm thử; lưới và metric dùng chung; đo đạc, đồ thị và animation riêng của STC & Các mục STC và STC-Opt ở Chương~\ref{ch:algorithms}--\ref{ch:extensions} & \todo{} & \PersonPct{STC} \\
 \PersonName{Wavefront} & Wavefront, Wavefront-Opt, kiểm thử và đo đạc riêng của Wavefront & Các mục Wavefront và Wavefront-Opt ở Chương~\ref{ch:introduction}, \ref{ch:algorithms}--\ref{ch:conclusion}; cận xấp xỉ của Wavefront ở Mục~\ref{sec:approximation}; Phụ lục~\ref{app:wavefront} & \todo{} & \PersonPct{Wavefront} \\
 \PersonName{BAstar} & \BA{}, \BA-Opt và kiểm thử & Khung báo cáo ban đầu; Chương~\ref{ch:problem} (trừ cận xấp xỉ của Wavefront); các mục \BA{} và \BA-Opt ở Chương~\ref{ch:introduction}, \ref{ch:algorithms}--\ref{ch:conclusion} & Phần \BA{} và \BA-Opt & \PersonPct{BAstar} \\
-\PersonName{Benchmark} & Kiểm thử chung, bản đồ, benchmark, thống kê và đồ thị, demo & Chương~\ref{ch:experiments} (trừ các mục riêng của từng thuật toán); Mục~\ref{sec:framework}; Phụ lục~\ref{app:reproduce}, \ref{app:extra} & \todo{} & \PersonPct{Benchmark} \\
+\PersonName{Benchmark} & Kiểm thử chung, bản đồ, benchmark, thống kê và đồ thị, demo & Chương~\ref{ch:experiments} (trừ các mục riêng của từng thuật toán); Mục~\ref{sec:framework}; Phụ lục~\ref{app:reproduce}, \ref{app:extra} & Thực nghiệm, so sánh ba thuật toán và kết luận & \PersonPct{Benchmark} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -72,14 +72,14 @@ Lệnh đầu sinh \texttt{results/ba\_star\_ablation.csv} và \texttt{results/b
 
 \begin{table}[htbp]
 \centering
-\caption{Chi phí $E/N$ và số lần quay trên 100 ô ở tỉ lệ 2, theo loại bản đồ (trong ngoặc: số bản đồ)}
+\caption{Chi phí $E/n$ và số lần quay trên 100 ô ở tỉ lệ 2, theo loại bản đồ (trong ngoặc: số bản đồ)}
 \label{tab:bytype}
 \footnotesize
 \begin{tabular}{lrrrrr}
 \toprule
 Thuật toán & Phòng (7) & Mê cung (7) & Kho hàng (1) & Văn phòng (5) & Ngẫu nhiên (5) \\
 \midrule
-\multicolumn{6}{l}{\emph{Chi phí $E/N$}} \\
+\multicolumn{6}{l}{\emph{Chi phí $E/n$}} \\
 \rows{time_by_type}
 \midrule
 \multicolumn{6}{l}{\emph{Số lần quay trên 100 ô}} \\
@@ -109,7 +109,7 @@ $\lambda$ & Thứ hạng \\
 \footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.9}
 \begin{tabular}{rlrrrrrr}
 \toprule
-Tỉ lệ & Thuật toán & Độ phủ (\%) & $L/(N-1)$ & Quay/100 ô & Overlap (\%) & $E/N$ & Thời gian \\
+Tỉ lệ & Thuật toán & Độ phủ (\%) & $L/(n-1)$ & Quay/100 ô & Overlap (\%) & $E/n$ & Thời gian \\
 \midrule
 \rows{resolution}
 \bottomrule
@@ -164,7 +164,7 @@ Bản đồ & Cỡ & $n$ & Biến thể & Độ dài & Số lần quay & Overlap
 \toprule
 Công cụ & Phạm vi sử dụng & Nhóm đã kiểm chứng bằng cách nào \\
 \midrule
-Claude Code (Anthropic) & Phần benchmark: hỗ trợ viết mã đo, sinh bản đồ, tính tối ưu, kiểm thử, script thống kê và đồ thị; hỗ trợ soạn thảo các mục báo cáo tương ứng & Toàn bộ kiểm thử đạt; 31 lỗi được cố ý cài vào mã và bộ kiểm thử phát hiện cả 31; 168 đường đi được đếm lại bằng một chương trình viết riêng, không có sai khác; không lần chạy nào tốt hơn lời giải tối ưu. \todo{thành viên phụ trách xác nhận đã đọc và giải thích được mã} \\
+Claude Code (Anthropic) & Phần benchmark: hỗ trợ viết mã đo, sinh bản đồ, tính tối ưu, kiểm thử, script thống kê và đồ thị; hỗ trợ soạn thảo các mục báo cáo tương ứng; hỗ trợ làm slide và trang demo của cả nhóm & Toàn bộ kiểm thử đạt; 24 lỗi được cố ý cài vào mã và bộ kiểm thử phát hiện cả 24; 168 đường đi được đếm lại bằng một chương trình viết riêng, không có sai khác; không lần chạy nào tốt hơn lời giải tối ưu; số liệu trên slide được đối chiếu với các bảng của báo cáo. \todo{thành viên phụ trách xác nhận đã đọc và giải thích được mã} \\
 % Bản nháp cho phần Wavefront, người phụ trách kiểm tra lại trước khi nộp.
 Claude Code (Anthropic) & Phần Wavefront: hỗ trợ viết unit test, debug mã nguồn, vẽ hình, tạo slide và animation & Toàn bộ kiểm thử đạt; trên 400 bản đồ ngẫu nhiên với 9 cấu hình, đường đi trùng từng bước với một bản cài đặt đơn giản viết riêng để đối chiếu; luôn đi tới ô chưa phủ gần nhất, dùng trong chứng minh, cũng được kiểm thử; 2550 lượt chạy trên 17 bản đồ đều phủ 100\%, không có bước đi sai \\
 Antigravity (Google) & Phần STC, STC-Opt và Chương 1: hỗ trợ triển khai mã C++17, unit test, benchmark riêng, sinh đồ thị/animation và soạn nháp các mục báo cáo STC/STC-Opt, Chương 1 & \todo{Khánh tự xác nhận đã đọc lại, kiểm chứng kết quả (6/6 CTest, 265 lượt chạy, đối chiếu công thức turns và optimal nhánh cận 8/8)} \\
