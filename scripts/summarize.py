@@ -138,7 +138,7 @@ def compare(tables):
 
     rows = []
     for a, b in PAIRS[-3:]:
-        for column, metric in (("turns100", "số lần quay"), ("length", "độ dài")):
+        for column, metric in (("turns100", "số lần quay"), ("length", "độ dài"), ("cost", "chi phí $E$")):
             x, y = tables[column][a], tables[column][b]
             if (x != y).any():
                 rows.append([NAMES[a], metric, f"{(x < y).sum()}/{(x == y).sum()}/{(x > y).sum()}",
@@ -212,7 +212,7 @@ def scaling():
             ax.spines[["top", "right"]].set_visible(False)
     for i, m in enumerate(maps):
         axes[0][i].set_title(m, fontsize=10)
-        axes[1][i].set_xlabel("số ô tự do N")
+        axes[1][i].set_xlabel("số ô tự do n")
     fig.legend(*axes[0][0].get_legend_handles_labels(), frameon=False, ncol=4, loc="upper center")
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(REPORT / "figures/scaling.png", dpi=200)
@@ -231,7 +231,7 @@ def draw_cost(table):
         ax.bar(x + i * width, table[a], width * 0.88, label=NAMES[a], color=colour(a),
                hatch="////" if a.endswith("_opt") else None, edgecolor="white", lw=0)
     ax.set_xticks(x + 0.4 - width / 2, [TYPES[t] for t in table.index])
-    ax.set_ylabel("chi phí E / N (thấp hơn là tốt hơn)")
+    ax.set_ylabel("chi phí E / n (thấp hơn là tốt hơn)")
     ax.grid(axis="y", color="#e4e4e4", lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
