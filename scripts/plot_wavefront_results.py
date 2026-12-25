@@ -201,4 +201,5 @@ plt.close(fig)
 
 with open(os.path.join(RES, "wavefront_summary.md"), "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(md) + "\n")
+sys.stdout.reconfigure(encoding="utf-8")  # console Windows
 print("\n".join(md))
