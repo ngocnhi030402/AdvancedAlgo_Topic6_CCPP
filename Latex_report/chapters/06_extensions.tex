@@ -47,8 +47,8 @@ Tại đúng $w = 2$, đi thẳng và rẽ có thể hoà điểm nên nhóm kh�
 % 1.6 = (tăng độ dài mỗi ô) / (giảm số lần quay mỗi ô), trung bình 25 bản đồ trong results/benchmark/cost.csv.
 \textbf{Khi nào có lợi:} Wavefront-Opt đổi thêm bước đi lấy bớt lần quay, nên tính trung bình chỉ có lợi khi một lần quay tốn hơn khoảng $1.6$ bước đi. Kết quả còn tuỳ loại bản đồ (Bảng~\ref{tab:bytype}, $\lambda = 2$):
 \begin{itemize}
-  \item \emph{Có lợi} ở văn phòng ($E/N$ giảm từ \kq{time_by_type}{1.36} xuống \kq{time_by_type}{1.29}) và mê cung (từ \kq{time_by_type}{1.59} xuống \kq{time_by_type}{1.52}), nơi có nhiều đoạn thẳng dài.
-  \item \emph{Không có lợi} ở bản đồ ngẫu nhiên ($E/N$ tăng từ \kq{time_by_type}{1.79} lên \kq{time_by_type}{1.88}) và kho hàng (từ \kq{time_by_type}{1.12} lên \kq{time_by_type}{1.16}). Vật cản rời rạc buộc robot phải rẽ dù có phạt: số lần quay trên 100 ô chỉ giảm từ \kq{turns_by_type}{34.70} xuống \kq{turns_by_type}{32.14}.
+  \item \emph{Có lợi} ở văn phòng ($E/n$ giảm từ \kq{time_by_type}{1.36} xuống \kq{time_by_type}{1.29}) và mê cung (từ \kq{time_by_type}{1.59} xuống \kq{time_by_type}{1.52}), nơi có nhiều đoạn thẳng dài.
+  \item \emph{Không có lợi} ở bản đồ ngẫu nhiên ($E/n$ tăng từ \kq{time_by_type}{1.79} lên \kq{time_by_type}{1.88}) và kho hàng (từ \kq{time_by_type}{1.12} lên \kq{time_by_type}{1.16}). Vật cản rời rạc buộc robot phải rẽ dù có phạt: số lần quay trên 100 ô chỉ giảm từ \kq{turns_by_type}{34.70} xuống \kq{turns_by_type}{32.14}.
   \item \emph{Không có lợi} ở một số mê cung có hành lang rất hẹp. Trên tập 17 bản đồ riêng (Mục~\ref{sec:wavefront-ablation}), $E$ tăng $8.1\%$ ở \texttt{maze512-2-0} cỡ $512$ và $6.1\%$ ở \texttt{maze512-4-0} cỡ $256$, vì robot bị kẹt nhiều hơn: từ $4934$ lên $18390$ lần và từ $2945$ lên $4721$ lần.
 \end{itemize}
 
