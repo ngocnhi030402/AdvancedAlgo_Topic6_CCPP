@@ -48,11 +48,29 @@ Cận này khá lỏng: trên các bản đồ ở Bảng~\ref{tab:wavefront-res
 
 \subsection{\BA}
 \begin{invariant}
-\todo{$M$ luôn liên thông và chỉ gồm ô tự do, nên luôn có đường quay lui trong $M$.}
+Trước mỗi bước: $P$ là dãy bước hợp lệ trong $F_s$; $M$ đúng bằng tập ô xuất hiện trong $P$, nên $M$ liên thông; và $\mathcal{L} = \{ p \in M : \mu(p) \ge 1 \}$.
 \end{invariant}
-\todo{Điều kiện dừng: $\mathcal{L} = \emptyset$. Vì sao luôn dừng: mỗi lần quay lui phủ thêm ít nhất một ô.}
+Bước quét đi sang một ô kề, tự do, chưa phủ và cập nhật $\mu$ của mọi ô bị ảnh hưởng, nên giữ bất biến. Bước quay lui chỉ đi qua các ô của $M$ nên không đổi $M$ và $\mathcal{L}$. Vì $M$ liên thông, \Astar{} luôn tìm được đường tới điểm quay lui.
 
-\todo{Không đảm bảo phủ đủ: nêu trường hợp $\mathcal{L}$ rỗng sớm.}
+Điều kiện dừng: robot bị kẹt và $\mathcal{L} = \emptyset$.
+\begin{theorem}
+\label{thm:ba-star-terminates}
+\BA{} dừng sau tối đa $n - 1$ lần quay lui.
+\end{theorem}
+\begin{proof}
+Nếu $p \in \mathcal{L}$ thì $\mu(p) \ge 1$, nên theo~\eqref{eq:ba-star-mu} ô bên Đông, Tây hoặc Nam của $p$ là ô tự do chưa phủ. Lượt quét bắt đầu từ $p$ vì thế phủ thêm ít nhất một ô. Ban đầu chỉ còn $n - 1$ ô chưa phủ.
+\end{proof}
+
+\textbf{\BA{} không đảm bảo phủ đủ}, vì $\mathcal{L}$ có thể rỗng khi vẫn còn ô chưa phủ. Hình~\ref{fig:ba-star-door} là một ví dụ có 13 ô. Robot xuất phát ở cửa rộng một ô và phủ hết nửa bên phải. Ô cửa vẫn còn ô kề phía Tây chưa phủ, nhưng hai ô chéo Tây Bắc và Tây Nam cũng chưa phủ, nên $b(s_5, s_4) = b(s_5, s_6) = 0$ và $\mu = 0$. Danh sách rỗng, robot dừng với độ phủ $7/13 \approx 53.8\,\%$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{ba_star_door}
+  \caption{Xuất phát ở cửa (chấm đen). Trái: \BA{} dừng sớm và bỏ sót 6 ô (màu hồng). Phải: \BA-Opt (Mục~\ref{sec:ba-star-opt}) quay lại cửa và phủ hết. Nét đứt màu cam là đoạn quay lui.}
+  \label{fig:ba-star-door}
+\end{figure}
+
+Trường hợp này cũng xảy ra trên bản đồ thật: ở tỉ lệ 2, \BA{} bỏ sót ô trên \texttt{Paris\_1\_256} từ cả mười ô xuất phát (Mục~\ref{sec:cost}).
 
 \subsection{Tổng hợp đảm bảo}
 \begin{table}[htbp]
@@ -64,7 +82,7 @@ Thuật toán & Phủ đủ (complete) & Tối ưu \\
 \midrule
 STC           & Chỉ trên $V_c$ (bỏ sót partial $2\times 2$); đủ 100\% trên bản đồ căn lưới $2\times 2$ (scale 2) & Tối ưu độ dài trên $V_c$ (overlap $=0\%$); không tối ưu số lần quay \\
 Wavefront     & Có, mọi ô đến được từ $s$ (Định lý~\ref{thm:wavefront-complete}) & Không tối ưu; độ dài xấp xỉ $O(\log n)$ (Định lý~\ref{thm:wavefront-ratio}); số lần quay không có đảm bảo \\
-\BA{}          & \todo{} & \todo{} \\
+\BA{}          & Không: có thể dừng sớm (Hình~\ref{fig:ba-star-door}). \BA-Opt: có, mọi ô đến được từ $s$ (Định lý~\ref{thm:ba-star-opt-complete}) & Không đảm bảo về độ dài và số lần quay \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -92,7 +110,12 @@ Gọi $k_i$ là số bước của lần thoát kẹt thứ $i$, $1 \le i \le B$
 Vì $\min(n, 2k_i^2) \le \sqrt{2n}\, k_i$ và $\sum_i k_i \le L$, tổng chi phí thoát kẹt là $O(\sqrt{n}\, L)$. Ta có $L^* \le 2(n - 1)$ (đi vòng quanh một cây khung), nên theo Định lý~\ref{thm:wavefront-ratio} thì $L = O(n \log n)$. Tổng thời gian trong trường hợp xấu nhất là $O(N + n^{1.5} \log n)$; đây là cận trên, nhóm chưa chứng minh nó chặt. Bộ nhớ là $O(N + L)$, gồm các mảng theo ô và đường đi.
 
 \subsection{\BA}
-\todo{Mỗi bước quét: $O(1)$. Mỗi lần quay lui: \Astar{} với heap. Tổng và trường hợp xấu nhất.}
+\begin{itemize}
+  \item \emph{Khởi tạo mảng}: $O(N)$.
+  \item \emph{Quét}: mỗi ô mới cần tính lại tối đa 9 giá trị $\mu$ và sửa $\mathcal{L}$, đều $O(1)$; tổng cộng $O(n)$.
+  \item \emph{Một lần quay lui}: chọn điểm gần nhất phải duyệt $\mathcal{L}$, tốn $O(|\mathcal{L}|) \le O(n)$. Heuristic Manhattan nhất quán nên \Astar{} mở rộng mỗi ô của $M$ tối đa một lần; mỗi thao tác heap tốn $O(\log n)$, tổng là $O(n \log n)$.
+\end{itemize}
+Tổng thời gian là $O(N + B\, n \log n)$. Theo Định lý~\ref{thm:ba-star-terminates}, $B \le n - 1$ nên trường hợp xấu nhất là $O(N + n^2 \log n)$; đây là cận trên, nhóm chưa chứng minh nó chặt. Bộ nhớ là $O(N + L)$, gồm các mảng theo ô và đường đi.
 
 \subsection{Tổng hợp}
 \begin{table}[htbp]
@@ -104,7 +127,7 @@ Thuật toán & Thời gian & Bộ nhớ & Cấu trúc dữ liệu \\
 \midrule
 STC       & $O(N)$ & $O(N)$ & Mảng phẳng bitmask 4 bit, ngăn xếp/hàng đợi lặp \\
 Wavefront & $O(N + n^{1.5}\log n)$ & $O(N + L)$ & Mảng phẳng, hàng đợi FIFO, BFS theo mức với mảng đánh dấu dùng lại \\
-\BA{}      & \todo{} & \todo{} & \todo{} \\
+\BA{}      & $O(N + n^2 \log n)$ & $O(N + L)$ & Mảng phẳng, danh sách $\mathcal{L}$ kèm mảng vị trí, heap nhị phân cho \Astar \\
 \bottomrule
 \end{tabularx}
 \end{table}

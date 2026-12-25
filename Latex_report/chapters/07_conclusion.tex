@@ -4,7 +4,9 @@
 \section{Kết luận}
 \textbf{Wavefront} phù hợp khi đã có bản đồ và cần phủ hết mọi ô đến được, kể cả khi cửa chỉ rộng một ô: thuật toán phủ $100\,\%$ trên cả 26 bản đồ gốc (Bảng~\ref{tab:coverage}), và điều này đã được chứng minh (Định lý~\ref{thm:wavefront-complete}). Nên dùng \textbf{Wavefront-Opt} khi việc quay tốn nhiều thời gian (một lần quay tốn hơn khoảng $1.6$ bước đi) và bản đồ có nhiều đoạn thẳng dài như văn phòng. Nếu có nhiều vật cản rời rạc hoặc hành lang rất hẹp thì nên giữ bản gốc (Chương~\ref{ch:extensions}).
 
-\todo{Khi nào nên dùng STC, \BA; so sánh chung ba thuật toán.}
+\textbf{\BA} phù hợp khi robot chưa có bản đồ, vì mỗi quyết định chỉ dựa vào những ô đã đi qua và 8 ô quanh chúng. Nên dùng \textbf{\BA-Opt} thay cho bản gốc: bản này đảm bảo phủ đủ (Định lý~\ref{thm:ba-star-opt-complete}) và có chi phí thấp hơn trên 24/25 bản đồ. Nếu đã có bản đồ và lối đi rộng ít nhất hai ô thì STC-Opt có chi phí thấp hơn (Bảng~\ref{tab:wilcoxon}).
+
+\todo{Khi nào nên dùng STC; so sánh chung ba thuật toán.}
 
 \section{Hạn chế}
 \paragraph{Wavefront.}
@@ -14,7 +16,15 @@
   \item Cận xấp xỉ $\lceil \log_2 n \rceil + 1$ về độ dài còn lỏng so với kết quả đo, và chưa có cận nào cho số lần quay.
 \end{itemize}
 
-\todo{Hạn chế của STC, \BA.}
+\paragraph{\BA.}
+\begin{itemize}
+  \item Bản gốc có thể dừng khi còn ô chưa phủ (Hình~\ref{fig:ba-star-door}).
+  \item Hướng quét cố định. Khi lối đi hẹp nằm vuông góc với hướng quét, robot gần như phải quay liên tục: \kq{turns_by_type}{38.37} lần trên 100 ô ở bản đồ kho hàng. \BA-Opt không khắc phục được điểm này.
+  \item Đi lại ô cũ nhiều: overlap \kq{cost}{20.75}\,\% ở bản gốc và \kq{cost}{14.79}\,\% ở bản Opt, so với \kq{cost}{7.78}\,\% của Wavefront.
+  \item Chưa có cận cho độ dài đường đi ngoài cận hiển nhiên ở Mục~\ref{sec:approximation}.
+\end{itemize}
+
+\todo{Hạn chế của STC.}
 
 \paragraph{Hạn chế của thực nghiệm.}
 \begin{itemize}
@@ -31,4 +41,6 @@ Với \textbf{Wavefront}:
   \item Tự chọn giữa Wavefront và Wavefront-Opt theo bản đồ: chạy cả hai rồi lấy đường có $E$ nhỏ hơn, vì mỗi lượt chỉ mất vài chục mili giây ở cỡ $512 \times 512$.
 \end{itemize}
 
-\todo{Hướng phát triển cho STC, \BA.}
+Với \textbf{\BA}: chọn hướng quét theo từng vùng thay vì cố định Bắc--Nam. Trên \texttt{maps/dev}, chỉ riêng việc đổi hướng quét làm chi phí thay đổi từ $-23.4\,\%$ đến $+2.1\,\%$ tuỳ bản đồ (Bảng~\ref{tab:ba-star-sweep}), nhiều hơn mọi thay đổi của \BA-Opt trên kho hàng và mê cung lối đi rộng 4 ô.
+
+\todo{Hướng phát triển cho STC.}
