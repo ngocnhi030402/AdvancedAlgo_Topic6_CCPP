@@ -53,31 +53,55 @@ Tại đúng $w = 2$, đi thẳng và rẽ có thể hoà điểm nên nhóm kh�
 \end{itemize}
 
 \section{\BA-Opt}
-\todo{Ba thay đổi: chọn điểm theo độ dài đường đi, đường quay lui ít quay, tìm tiếp khi $\mathcal{L}$ rỗng.}
+\label{sec:ba-star-opt}
+\textbf{Ý tưởng:} \BA-Opt giữ nguyên cách quét và thay đổi ba điểm trong bước quay lui:
+\begin{itemize}
+  \item \textbf{Chọn điểm theo đường đi thật} (\texttt{+PathCost}): chọn ô của $\mathcal{L}$ có đường đi trong $M$ ngắn nhất, thay cho khoảng cách Euclid. Một ô ngay sau bức tường rất gần theo đường thẳng nhưng có thể phải đi vòng rất xa.
+  \item \textbf{Đường quay lui ít quay} (\texttt{+Turn}): trong các đường ngắn nhất, chọn đường đổi hướng ít lần nhất, tính cả lần đổi hướng ở hai đầu đoạn quay lui. Bước chọn này coi quay đầu cũng là một lần đổi hướng; metric chung vẫn tính là 2.
+  \item \textbf{Tìm tiếp khi $\mathcal{L}$ rỗng} (\texttt{+Fallback}): tìm ô gần nhất trong $M$ còn ô kề chưa phủ và quét tiếp từ đó. Chỉ dừng khi không còn ô nào như vậy.
+\end{itemize}
+Cả ba được thực hiện trong một lần BFS trên $M$, dừng ở mức khoảng cách đầu tiên có ô thoả điều kiện.
 \begin{theorem}
-\todo{\BA-Opt phủ mọi ô đến được từ $s$.}
+\label{thm:ba-star-opt-complete}
+\BA-Opt dừng sau tối đa $n - 1$ lần quay lui và phủ mọi ô đến được từ $s$.
 \end{theorem}
 \begin{proof}
-\todo{Khi dừng, không ô nào trong $M$ còn ô kề chưa phủ.}
+Mỗi lần quay lui đều đưa robot tới một ô còn ô kề chưa phủ (với điểm thuộc $\mathcal{L}$ thì như Định lý~\ref{thm:ba-star-terminates}, với điểm do bước tìm tiếp trả về thì theo định nghĩa), nên lượt quét sau đó phủ thêm ít nhất một ô. Vậy có tối đa $n - 1$ lần quay lui.
+
+Giả sử thuật toán dừng khi còn ô chưa phủ, tức $F_s \setminus M \ne \emptyset$. Vì $F_s$ liên thông nên có hai ô kề nhau $p \in M$ và $q \in F_s \setminus M$. Vì $M$ liên thông nên BFS trên $M$ từ ô hiện tại đi tới được $p$, và $p$ còn ô kề $q$ chưa phủ. Như vậy bước tìm tiếp đã phải trả về một điểm quay lui, trái với giả thiết thuật toán dừng.
 \end{proof}
-\todo{Độ phức tạp: BFS thay cho \Astar.}
+\textbf{Độ phức tạp:} mỗi lần quay lui là một lần BFS trên $M$, tốn $O(n)$ thay cho $O(n \log n)$ của \Astar. Tổng thời gian là $O(N + B\,n)$, trường hợp xấu nhất $O(N + n^2)$. Bộ nhớ vẫn là $O(N + L)$ nhưng hằng số lớn hơn, vì mỗi ô lưu thêm số lần quay ít nhất theo từng hướng đi vào: \kq{cost}{65.01} byte trên mỗi ô, so với \kq{cost}{38.24} byte của bản gốc (Bảng~\ref{tab:cost}).
 
 % Nguồn: results/ba_star_ablation.csv
 \begin{table}[htbp]
 \centering
-\caption{Ablation của \BA{} (độ dài / số lần quay)}
-\begin{tabular}{lrrrr}
+\caption{Ablation của \BA: chi phí $E/n$, trong ngoặc là số lần quay trên 100 ô. Trung bình trên \texttt{maps/dev} ở tỉ lệ 2, trên những ô xuất phát (cột ``Số lần'') mà mọi biến thể đều phủ hết. Cột cuối: \BA-Opt so với \BA.}
+\label{tab:ba-star-ablation}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
 \toprule
-Bản đồ & Paper & +PathCost & +Turn & Opt \\
+Bản đồ & Số lần & \BA{} & +PathCost & +Turn & \BA-Opt & $E$ (\%) \\
 \midrule
-open\_room    & & & & \\
-multi\_room   & & & & \\
-maze          & & & & \\
-partial\_room & & & & \\
-clutter 10\%  & & & & \\
+\texttt{empty-32-32} & 10 & 1.07 (3.18) & 1.07 (3.17) & 1.07 (3.18) & 1.07 (3.17) & $0.0$ \\
+\texttt{room-32-32-4} & 10 & 2.12 (40.88) & 2.04 (39.46) & 2.09 (39.25) & 2.02 (38.39) & $-4.9$ \\
+\texttt{maze-32-32-2} & 10 & 2.20 (36.02) & 1.98 (34.18) & 2.20 (35.66) & 1.98 (33.87) & $-10.2$ \\
+\texttt{maze-32-32-4} & 9 & 1.62 (20.54) & 1.55 (20.20) & 1.62 (20.49) & 1.54 (20.10) & $-4.9$ \\
+\texttt{random-32-32-20} & 10 & 1.88 (31.89) & 1.84 (31.12) & 1.86 (30.66) & 1.81 (29.89) & $-3.6$ \\
+\texttt{den312d} & 5 & 1.42 (13.73) & 1.40 (13.51) & 1.40 (13.08) & 1.39 (12.99) & $-1.6$ \\
+\texttt{warehouse-10-20-10-2-2} & 10 & 1.48 (22.55) & 1.50 (23.03) & 1.48 (22.42) & 1.50 (22.87) & $+1.1$ \\
+\texttt{Berlin\_1\_256} & 10 & 1.17 (5.25) & 1.16 (5.09) & 1.16 (4.89) & 1.15 (4.86) & $-1.2$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\textbf{Ablation} (Bảng~\ref{tab:ba-star-ablation}):
+\begin{itemize}
+  \item \texttt{+PathCost} đóng góp nhiều nhất: $E$ giảm trung bình $2.7\,\%$, và giảm $9.9\,\%$ ở \texttt{maze-32-32-2}, nơi khoảng cách Euclid hay chọn nhầm ô ở bên kia tường.
+  \item \texttt{+Turn} không đổi độ dài và chỉ giảm $E$ trung bình $0.6\,\%$, vì nó chỉ tác động lên các đoạn quay lui.
+  \item \texttt{+Fallback} cho đúng đường đi của bản gốc khi bản gốc đã phủ hết, nên không có trong bảng. Nó cần thiết khi bản gốc dừng sớm: với \texttt{den312d} ở tỉ lệ 2, từ một trong mười ô xuất phát, bản gốc chỉ phủ $5.2\,\%$ còn \BA-Opt phủ $100\,\%$.
+  \item \emph{Không có lợi} ở kho hàng: $E$ tăng $1.1\,\%$. Chi phí ở đây chủ yếu do hướng quét (Mục~\ref{sec:ba-star-sweep}), điều mà \BA-Opt không thay đổi.
+\end{itemize}
+Trên 25 bản đồ của benchmark chung, \BA-Opt giảm trung bình \kq{improved}{4.9}\,\% số lần quay và \kq{improved}{4.6}\,\% độ dài; chi phí thấp hơn trên \kq{wilcoxon}{24/25} bản đồ (Bảng~\ref{tab:improved} và~\ref{tab:wilcoxon}). Bản đồ duy nhất có chi phí cao hơn là kho hàng ($E/n$ từ \kq{time_by_type}{1.80} lên \kq{time_by_type}{1.82}).
 
 \section{Kiểm định thống kê}
 \label{sec:improved}

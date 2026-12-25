@@ -6,7 +6,13 @@
 \todo{Robot hút bụi, cắt cỏ cần đi qua mọi vị trí. Vì sao số lần quay quan trọng.}
 
 \section{Các hướng tiếp cận}
-\todo{Phân nhóm: phân rã ô (boustrophedon), dựa trên lưới (STC, Wavefront, \BA), online và offline. Dẫn nguồn từng nhóm, có thể bắt đầu từ bài khảo sát \cite{galceran2013survey}.}
+Theo khảo sát của Galceran và Carreras~\cite{galceran2013survey}, các phương pháp CCPP kinh điển có thể phân thành ba nhóm chính:
+\begin{itemize}
+  \item \textbf{Phân rã ô chính xác (\emph{exact cellular decomposition}):} chia vùng đa giác tự do thành các ô không chồng lấp (ví dụ phân rã \emph{boustrophedon}), quét zig-zag trong từng ô rồi sắp thứ tự thăm ô như bài toán TSP/GTSP~\cite{bahnemann2021boustrophedon}. Nhóm này hiệu quả trên bản đồ đa giác rộng nhưng đòi hỏi xử lý hình học phức tạp.
+  \item \textbf{Dựa trên lưới (\emph{grid-based}):} rời rạc hoá bản đồ thành các ô vuông đều nhau rồi lập kế hoạch bằng đồ thị. Ba đại diện tiêu biểu được nghiên cứu trong báo cáo này là \textbf{STC}~\cite{gabriely2001stc} (dựng cây khung trên lưới thô $2\times 2$), \textbf{Wavefront}~\cite{zelinsky1993planning} (lan truyền trường khoảng cách từ đích) và \textbf{\BA}~\cite{viet2013bastar} (kết hợp quét boustrophedon với quay lui \Astar{}).
+  \item \textbf{Ngoại tuyến (\emph{offline}) và trực tuyến (\emph{online}):} thuật toán offline (STC, Wavefront) biết trước toàn bộ bản đồ để tối ưu toàn cục, trong khi thuật toán online (\BA{}, Spiral-STC) chỉ dựa vào cảm biến cục bộ khi chưa biết bản đồ và phải chấp nhận quyết định tham lam kèm chi phí quay lui.
+\end{itemize}
+Về mặt lý thuyết, bài toán phủ tối ưu tổng quát (\emph{lawn mowing} / \emph{milling}) là \textbf{NP-hard}~\cite{arkin2000lawn}, nên các phương pháp thực tế đều dựa trên heuristic hoặc xấp xỉ.
 
 \begin{table}[htbp]
 \centering
@@ -27,9 +33,9 @@ Cần bản đồ trước   & \todo{} & Có, để lan khoảng cách & \todo{}
 
 \section{Đóng góp của nhóm}
 \begin{itemize}
-  \item \todo{Tự cài ba thuật toán trên cùng một bộ lưới và metric}
-  \item \todo{Phân tích tính đúng, độ phức tạp và kiểm chứng bằng thực nghiệm}
-  \item Bộ kiểm thử và benchmark chung cho mọi thuật toán, chạy lại được toàn bộ (Chương~\ref{ch:experiments}, Phụ lục~\ref{app:reproduce})
-  \item Mở rộng Wavefront-Opt: ưu tiên đi thẳng, giảm trung bình \kq{improved}{22.5}\,\% số lần quay so với Wavefront trên 25 bản đồ, đổi lại đường đi dài thêm \kq{improved}{6.5}\,\%
-  \item \todo{Mở rộng: STC-Opt, \BA-Opt; kết quả chính, 1 câu có số liệu}
+  \item Cài đặt cả ba thuật toán (STC, Wavefront, \BA{}) bằng C++17 và hàm đo metric chung.
+  \item Phân tích tính đúng, bất biến, điều kiện dừng, độ phức tạp lý thuyết và kiểm chứng thực nghiệm (scaling log--log, profiling, ablation, optimality gap và kiểm định Wilcoxon).
+  \item Bộ kiểm thử và benchmark chung cho mọi thuật toán, chạy lại được toàn bộ (Chương~\ref{ch:experiments}, Phụ lục~\ref{app:reproduce}).
+  \item Mở rộng Wavefront-Opt: ưu tiên đi thẳng, giảm trung bình \kq{improved}{22.5}\,\% số lần quay so với Wavefront trên 25 bản đồ, đổi lại đường đi dài thêm \kq{improved}{6.5}\,\%.
+  \item Mở rộng STC-Opt (ý tưởng TMSTC$^*$~\cite{lu2023tmstc}) giảm trung bình \kq{improved}{27.6}\,\% số lần quay và \kq{wilcoxon}{4.7}\,\% chi phí $E$ trên 25 bản đồ chung ($0\,\%$ overlap); mở rộng \BA{}-Opt giảm \kq{improved}{4.9}\,\% số lần quay, \kq{improved}{4.6}\,\% độ dài, \kq{wilcoxon}{3.9}\,\% chi phí $E$ và phủ đủ $100\,\%$ trên \texttt{Paris\_1\_256}.
 \end{itemize}

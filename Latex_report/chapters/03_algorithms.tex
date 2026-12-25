@@ -113,7 +113,119 @@ với $w$ là tham số \texttt{turn\_weight}. Bản Wavefront dùng $w = 0$; b�
 \textbf{Lựa chọn thiết kế và cấu trúc dữ liệu:} Khoảng cách và trạng thái phủ lưu trong mảng phẳng, tra cứu $O(1)$. BFS lan sóng dùng hàng đợi FIFO. BFS thoát kẹt lan theo từng mức khoảng cách và dừng ở mức đầu tiên có ô chưa phủ; mảng đánh dấu của nó lưu số thứ tự lần gọi thay cho giá trị đúng/sai, nhờ đó không phải xoá lại toàn bộ mảng mỗi lần kẹt.
 
 \section{\BA}
-\todo{Quét zig-zag đến khi kẹt, chọn điểm quay lui, dùng \Astar{} đi tới đó qua các ô đã phủ.}
+\subsection{Kiến thức nền: \Astar}
+\label{sec:astar}
+\textbf{Bài toán.} \Astar{}~\cite{hart1968formal} tìm đường ngắn nhất từ một ô tới một ô đích đã biết. Trong \BA{}, robot đứng ở ô $x$ và cần tới ô $p$. Nó chỉ được đi qua các ô thuộc tập đã phủ $M$, mỗi lần sang một trong bốn ô kề cạnh, mỗi bước tốn $1$.
+
+\textbf{Ý tưởng.} Với mỗi ô $u$, \Astar{} ước lượng độ dài của đường đi từ $x$ tới $p$ qua $u$:
+\begin{equation}
+  f(u) = g(u) + h(u).
+  \label{eq:astar-f}
+\end{equation}
+\begin{itemize}
+  \item $g(u)$ là số bước đã đi từ $x$ tới $u$, theo đường ngắn nhất tìm được cho đến lúc đó.
+  \item $h(u)$ là số bước ước lượng từ $u$ tới $p$, gọi là \emph{heuristic}. Ở đây $h$ là khoảng cách Manhattan: số hàng lệch cộng số cột lệch giữa $u$ và $p$.
+\end{itemize}
+\Astar{} luôn xét ô có $f$ nhỏ nhất trước, tức là ô có vẻ nằm trên đường ngắn nhất. Các ô chờ xét nằm trong một heap.
+
+\begin{algorithm}[htbp]
+\caption{\Astar{} trên các ô đã phủ}
+\label{alg:astar}
+\begin{algorithmic}[1]
+\Require Tập ô đã phủ $M$, ô đầu $x \in M$, ô đích $p \in M$
+\Ensure Đường ngắn nhất từ $x$ tới $p$ trong $M$
+\State $g(x) \gets 0$; $g(u) \gets \infty$ với mọi ô $u \in M$ khác $x$
+\State $H \gets$ heap chứa bản ghi $(h(x), 0, x)$ \Comment{bản ghi: ($f$, $g$, ô)}
+\While{$H \neq \emptyset$}
+    \State Lấy khỏi $H$ bản ghi $(f, k, u)$ có $f$ nhỏ nhất \Comment{hoà: $k$ lớn hơn, rồi theo hàng, cột}
+    \If{$k \neq g(u)$} \Comment{bản ghi cũ: đã có đường tới $u$ ngắn hơn}
+        \State \textbf{continue}
+    \EndIf
+    \If{$u = p$} \Comment{đích được lấy ra khỏi heap}
+        \State \Return đường đi lần ngược từ $p$ về $x$ theo $\mathrm{cha}(\cdot)$
+    \EndIf
+    \For{mỗi ô $v \in M$ kề $u$} \Comment{mở rộng $u$}
+        \If{$g(u) + 1 < g(v)$}
+            \State $g(v) \gets g(u) + 1$; $\mathrm{cha}(v) \gets u$
+            \State Thêm $(g(v) + h(v),\, g(v),\, v)$ vào $H$
+        \EndIf
+    \EndFor
+\EndWhile
+\State \Return không có đường \Comment{không xảy ra trong \BA{} vì $M$ liên thông}
+\end{algorithmic}
+\end{algorithm}
+
+Khi tìm được đường ngắn hơn tới $v$, thuật toán thêm một bản ghi mới và để bản ghi cũ lại trong heap. Bản ghi cũ bị bỏ qua khi được lấy ra. Thuật toán dừng khi $p$ được \emph{lấy ra} khỏi heap, không phải khi $p$ được thêm vào. Đây là quy tắc chung của \Astar: khi các bước có chi phí khác nhau, lúc $p$ mới được thêm vào thì $g(p)$ chưa chắc đã nhỏ nhất.
+
+\paragraph{Ví dụ.}
+Hình~\ref{fig:astar-example} là lưới $3 \times 4$ có một vật cản ở $(1,2)$; 11 ô còn lại coi như đã phủ. Robot đi từ $x = (1,1)$ tới $p = (1,3)$. Khoảng cách Manhattan là $2$, nhưng vật cản chắn giữa nên đường ngắn nhất dài $4$ bước.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[c]{0.52\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{astar_vi_du}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.44\textwidth}
+    \centering
+    \small
+    \captionof{table}{Các ô theo thứ tự lấy ra khỏi heap}
+    \label{tab:astar-example}
+    \begin{tabular}{clccc}
+    \toprule
+    Lượt & Ô $u$ & $g(u)$ & $h(u)$ & $f(u)$ \\
+    \midrule
+    1 & $(1,1) = x$ & 0 & 2 & 2 \\
+    2 & $(0,1)$     & 1 & 3 & 4 \\
+    3 & $(0,2)$     & 2 & 2 & 4 \\
+    4 & $(0,3)$     & 3 & 1 & 4 \\
+    5 & $(1,3) = p$ & 4 & 0 & 4 \\
+    \bottomrule
+    \end{tabular}
+  \end{minipage}
+  \caption{Ví dụ chạy \Astar. Số trong vòng tròn là lượt lấy ra khỏi heap, dòng số trong ô là $g + h = f$, mũi tên là đường tìm được.}
+  \label{fig:astar-example}
+\end{figure}
+
+Sau lượt 1, ba ô $(0,1)$, $(1,0)$ và $(2,1)$ cùng có $f = 4$ và $g = 1$, nên $(0,1)$ được chọn vì có số hàng nhỏ nhất. Từ lượt 3, ô vừa thêm có $g$ lớn hơn nên được ưu tiên, và \Astar{} đi thẳng một mạch tới $p$. Khi dừng, heap còn $(1,0)$ và $(2,1)$ với $f = 4$, $(0,0)$ với $f = 6$. \Astar{} chỉ lấy ra 5 ô. BFS trên cùng bản đồ phải lấy ra cả 11 ô, vì mọi ô khác đều gần $x$ hơn $p$.
+
+\paragraph{Vì sao đường tìm được là ngắn nhất.}
+Khoảng cách Manhattan có hai tính chất:
+\begin{itemize}
+  \item \emph{Không ước lượng thừa} (admissible): mỗi bước chỉ đổi hàng hoặc cột đi $1$, nên từ $u$ tới $p$ cần ít nhất $h(u)$ bước.
+  \item \emph{Nhất quán} (consistent): nếu $u$ và $v$ kề nhau thì $h(u) \le h(v) + 1$, vì đi một bước chỉ làm $h$ thay đổi $1$.
+\end{itemize}
+\begin{theorem}
+\label{thm:astar}
+\Astar{} với heuristic Manhattan trả về đường ngắn nhất từ $x$ tới $p$ trong $M$ và mở rộng mỗi ô tối đa một lần.
+\end{theorem}
+\begin{proof}
+Gọi $d(u)$ là độ dài đường ngắn nhất từ $x$ tới $u$ trong $M$. Ta chứng minh: khi $u$ được lấy ra (không tính bản ghi cũ) thì $g(u) = d(u)$.
+
+Giả sử ngược lại, và $u$ là ô đầu tiên được lấy ra với $g(u) > d(u)$. Trên một đường ngắn nhất từ $x$ tới $u$, gọi $v$ là ô đầu tiên chưa được lấy ra trước đó. Ô đứng ngay trước $v$ đã được lấy ra với $g$ đúng, nên $g(v) = d(v)$ và $v$ đang ở trong heap. Vì $g(u) > d(u)$ nên $v \ne u$. Đi từ $v$ tới $u$ theo đường này mất $d(u) - d(v)$ bước, nên theo tính nhất quán $h(v) \le h(u) + d(u) - d(v)$. Suy ra
+\[
+  f(v) = d(v) + h(v) \le d(u) + h(u) < g(u) + h(u) = f(u).
+\]
+Vậy $v$ phải được lấy ra trước $u$, mâu thuẫn.
+
+Áp dụng cho $u = p$, đường trả về dài đúng $d(p)$. Khi $u$ đã được lấy ra thì $g(u) = d(u)$ không thể giảm thêm, nên mọi bản ghi khác của $u$ đều là bản ghi cũ và bị bỏ qua.
+\end{proof}
+
+\paragraph{Độ phức tạp và lý do dùng trong \BA.}
+Gọi $n$ là số ô đến được, nên $|M| \le n$. Mỗi ô được mở rộng tối đa một lần và có tối đa bốn ô kề, nên heap nhận $O(n)$ bản ghi. Mỗi thao tác heap tốn $O(\log n)$, vậy một lần tìm tốn $O(n \log n)$.
+
+\BA{} dùng \Astar{} vì điểm quay lui $p$ đã được chọn trước khi tìm đường. Biết đích thì mới tính được $h$ để hướng việc tìm về phía đích. BFS lan đều ra mọi hướng và phải mở rộng mọi ô gần $x$ hơn $p$; \Astar{} chỉ mở rộng những ô trong số đó có $f$ không vượt quá độ dài đường ngắn nhất tới $p$. \BA-Opt (Mục~\ref{sec:ba-star-opt}) thì khác: nó tìm ô gần nhất trong nhiều đích cùng lúc, không có một đích duy nhất để tính $h$, nên dùng BFS.
+
+\subsection{Thuật toán \BA}
+\Astar{} nối hai ô đã cho trước. Bài toán phủ thì không có đích: robot phải tự quyết định đi đâu tiếp để qua hết mọi ô. \BA{} trả lời câu hỏi này bằng cách quét zíc-zắc, và chỉ gọi \Astar{} khi bị kẹt.
+
+\BA{}~\cite{viet2013bastar} dành cho robot chưa có bản đồ: robot chỉ dựa vào 8 ô quanh những ô đã đi qua. Bản cài đặt của nhóm lặp ba bước:
+\begin{enumerate}
+  \item \textbf{Quét.} Robot sang ô kề chưa phủ đầu tiên theo thứ tự Bắc, Nam, Đông, Tây. Vì Bắc và Nam đứng trước, robot đi hết một cột rồi mới sang cột bên cạnh, tạo thành đường zíc-zắc.
+  \item \textbf{Chọn điểm quay lui.} Khi mọi ô kề đều đã phủ (robot bị kẹt ở ô $x$), chọn ô $p$ gần $x$ nhất theo khoảng cách Euclid trong danh sách quay lui $\mathcal{L}$.
+  \item \textbf{Quay lui.} \Astar{} (Mục~\ref{sec:astar}) với heuristic Manhattan tìm đường ngắn nhất từ $x$ tới $p$, chỉ đi qua các ô đã phủ. Robot đi theo đường đó rồi quét tiếp từ $p$.
+\end{enumerate}
+Thuật toán dừng khi robot bị kẹt mà $\mathcal{L}$ rỗng.
 
 \begin{algorithm}[htbp]
 \caption{\BA}
@@ -121,14 +233,69 @@ với $w$ là tham số \texttt{turn\_weight}. Bản Wavefront dùng $w = 0$; b�
 \Require Lưới $G$, ô xuất phát $s$
 \Ensure Đường đi $P$
 \State $M \gets \{s\}$ \Comment{các ô đã phủ}
-\State \todo{các bước còn lại}
+\State $P \gets [s]$, $x \gets s$; tính $\mathcal{L}$ tại $s$
+\Loop
+    \While{$x$ có ô kề tự do không thuộc $M$} \Comment{quét}
+        \State $y \gets$ ô đầu tiên như vậy theo thứ tự Bắc, Nam, Đông, Tây
+        \State Thêm $y$ vào $P$ và $M$; $x \gets y$
+        \State Cập nhật $\mathcal{L}$ tại $y$ và 8 ô quanh $y$
+    \EndWhile
+    \If{$\mathcal{L} = \emptyset$} \textbf{break} \EndIf
+    \State $p \gets \arg\min_{q \in \mathcal{L}} \lVert q - x \rVert_2$ \Comment{điểm quay lui}
+    \State Nối đường \Astar{} ngắn nhất từ $x$ tới $p$ trong $M$ vào $P$; $x \gets p$
+\EndLoop
 \State \Return $P$
 \end{algorithmic}
 \end{algorithm}
 
-\todo{Định nghĩa $\mu(s)$ và danh sách quay lui $\mathcal{L} = \{s \in M : \mu(s) \ge 1\}$.}
+\paragraph{Danh sách quay lui.}
+Gọi $s_1, \dots, s_8$ là 8 ô quanh ô $s$ theo thứ tự Đông, Đông Bắc, Bắc, Tây Bắc, Tây, Tây Nam, Nam, Đông Nam. Đặt $b(s_i, s_j) = 1$ nếu $s_i$ là ô tự do chưa phủ còn $s_j$ là vật cản hoặc ô đã phủ, ngược lại $b(s_i, s_j) = 0$; ô ngoài lưới tính là vật cản. Khi đó
+\begin{equation}
+  \mu(s) = b(s_1, s_8) + b(s_1, s_2) + b(s_5, s_6) + b(s_5, s_4) + b(s_7, s_6) + b(s_7, s_8),
+  \label{eq:ba-star-mu}
+\end{equation}
+và danh sách quay lui là $\mathcal{L} = \{ s \in M : \mu(s) \ge 1 \}$.
 
-\todo{Khác với paper: đường đi giữ trên lưới 4 hướng để dùng metric chung.}
+Mỗi số hạng tìm một \emph{góc} của vùng chưa phủ: ô bên Đông, Tây hoặc Nam còn trống, nhưng ô chéo cạnh nó thì không. Góc là chỗ tốt để bắt đầu một dải quét mới, vì bắt đầu từ giữa cạnh sẽ cắt vùng còn lại thành hai mảnh. Hướng Bắc không có trong công thức.
 
-\todo{Lựa chọn thiết kế và cấu trúc dữ liệu: dùng gì, vì sao.}
+\paragraph{Ví dụ.}
+Hình~\ref{fig:ba-star-example} chạy \BA{} trên lưới $6 \times 6$ có vật cản $2 \times 2$ ở giữa, xuất phát từ $s = (0,0)$. Ô viết là (hàng, cột), đánh số từ $0$; có $n = 32$ ô cần phủ.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{ba_star_vi_du}
+  \caption{Ví dụ chạy \BA. Trái: lượt quét đầu, robot kẹt ở $x$. Phải: robot theo đường \Astar{} về $p$ rồi quét nốt phần còn lại.}
+  \label{fig:ba-star-example}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Quét.} Robot đi xuống hết cột 0, sang cột 1, rồi đi lên. Cứ như vậy robot phủ 28 ô và kẹt ở $x = (0,5)$. Bốn ô phía dưới vật cản vẫn chưa phủ.
+  \item \textbf{Chọn điểm quay lui.} Danh sách $\mathcal{L}$ có bốn ô (Bảng~\ref{tab:ba-star-example}). Ô gần $x$ nhất là $p = (4,4)$.
+  \item \textbf{Quay lui.} \Astar{} tìm được đường dài $5$ bước từ $x$ tới $p$, đi dọc cột 4 qua các ô đã phủ.
+  \item \textbf{Quét tiếp.} Từ $p$, robot phủ nốt bốn ô $(4,3)$, $(5,3)$, $(5,2)$, $(4,2)$ rồi lại kẹt. Lúc này $\mathcal{L} = \emptyset$ nên thuật toán dừng.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Danh sách quay lui khi robot kẹt ở $x = (0,5)$. Mỗi ô $q$ có $\mu(q) = 1$; cột ``Số hạng'' là số hạng bằng $1$ trong công thức~\eqref{eq:ba-star-mu}.}
+\label{tab:ba-star-example}
+\small
+\begin{tabular}{cllcc}
+\toprule
+Ô $q$ & Ô kề còn trống & Ô chéo bị chắn & Số hạng & $\lVert q - x \rVert_2$ \\
+\midrule
+$(4,4)$ & Tây: $(4,3)$  & Tây Bắc: vật cản $(3,3)$  & $b(s_5, s_4)$ & $\sqrt{17} \approx 4.12$ \\
+$(5,4)$ & Tây: $(5,3)$  & Tây Nam: ngoài lưới       & $b(s_5, s_6)$ & $\sqrt{26} \approx 5.10$ \\
+$(4,1)$ & Đông: $(4,2)$ & Đông Bắc: vật cản $(3,2)$ & $b(s_1, s_2)$ & $\sqrt{32} \approx 5.66$ \\
+$(5,1)$ & Đông: $(5,2)$ & Đông Nam: ngoài lưới      & $b(s_1, s_8)$ & $\sqrt{41} \approx 6.40$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Đường đi dài $L = 36$ bước, gồm $n - 1 = 31$ bước phủ ô mới và $5$ bước quay lui, với 16 lần quay. Trên cùng bản đồ, \BA-Opt (Mục~\ref{sec:ba-star-opt}) cũng đi 36 bước nhưng chọn đường quay lui ít rẽ hơn, nên chỉ quay 15 lần.
+
+\paragraph{Khác với paper.}
+Nhóm giữ mọi bước đi, kể cả đường quay lui, trên lưới 4 hướng để cả ba thuật toán được đo bằng cùng một hàm (Mục~\ref{sec:measure}). Nhóm chỉ đọc được tóm tắt của bài báo, không có toàn văn. Vì vậy công thức~\eqref{eq:ba-star-mu}, thứ tự Bắc, Nam, Đông, Tây và khoảng cách Euclid ở bước 2 là cách cài đặt của nhóm, có thể khác bản gốc ở chi tiết. Trong báo cáo, ``\BA{}'' hoặc ``bản gốc'' là bản cài đặt này.
+
+\textbf{Lựa chọn thiết kế và cấu trúc dữ liệu:} $\mu(s)$ chỉ phụ thuộc 8 ô quanh $s$, nên khi phủ một ô chỉ cần tính lại $\mu$ của ô đó và 8 ô quanh nó, thay vì duyệt lại toàn bộ $M$. $\mathcal{L}$ là một mảng không thứ tự, kèm một mảng ghi vị trí của từng ô trong $\mathcal{L}$, nên thêm và xoá đều tốn $O(1)$. \Astar{} dùng heap nhị phân. Mảng khoảng cách của \Astar{} được đánh dấu bằng số thứ tự lần tìm, nên không phải xoá lại sau mỗi lần quay lui.
 

@@ -58,7 +58,7 @@ Bản đồ được chia thành hai tập tách biệt:
   \item \textbf{Tập phát triển} (\texttt{maps/dev}, 8 bản đồ MovingAI): dùng để viết, thử và chỉnh tham số thuật toán.
   \item \textbf{Tập so sánh} (26 bản đồ, Bảng~\ref{tab:maps} và Hình~\ref{fig:maps}): chỉ dùng để báo cáo kết quả.
 \end{itemize}
-Với \textbf{STC-Opt}, các tham số (\texttt{max\_passes}, \texttt{multi\_init}) được kiểm tra trên tập tinh chỉnh riêng \texttt{seed = 7} (\texttt{tune\_open\_room\_64}, \texttt{tune\_multi\_room\_64}, \texttt{tune\_maze\_64}), tách biệt khỏi 26 bản đồ báo cáo. Với \textbf{Wavefront-Opt}, tham số \texttt{turn\_weight} được chọn trên cả 8 bản đồ của \texttt{maps/dev} (30 ô xuất phát, seed 7), trong các giá trị 0, 0.5, 1, 1.9, 2.1, 3, 5 và 10 (Hình~\ref{fig:wavefront-tuning}). \todo{\BA{}: bản đồ chọn tham số.}
+Với \textbf{STC-Opt}, các tham số (\texttt{max\_passes}, \texttt{multi\_init}) được kiểm tra trên tập tinh chỉnh riêng \texttt{seed = 7} (\texttt{tune\_open\_room\_64}, \texttt{tune\_multi\_room\_64}, \texttt{tune\_maze\_64}), tách biệt khỏi 26 bản đồ báo cáo. Với \textbf{Wavefront-Opt}, tham số \texttt{turn\_weight} được chọn trên cả 8 bản đồ của \texttt{maps/dev} (30 ô xuất phát, seed 7), trong các giá trị 0, 0.5, 1, 1.9, 2.1, 3, 5 và 10 (Hình~\ref{fig:wavefront-tuning}). Với \textbf{\BA-Opt}, thuật toán không có tham số số học nào để dò. Các lựa chọn thiết kế của nó được phân tích trên cả 8 bản đồ của \texttt{maps/dev} (tỉ lệ 1 và 2, 10 ô xuất phát, seed 7), không dùng tập so sánh.
 
 \begin{table}[htbp]
 \centering
@@ -313,7 +313,10 @@ Gap của nhóm thấp hơn. Ba khác biệt sau có thể là nguyên nhân, nh
 \end{itemize}
 Trên bản đồ lớn, nhóm không tính được tối ưu nhưng vẫn có cận trên: vì đường tối ưu dài ít nhất $N - 1$ bước và $L/(N-1)$ trung bình là \kq{cost}{1.08} (Bảng~\ref{tab:cost}), Wavefront trung bình dài hơn tối ưu không quá khoảng 8\,\%. Cả hai bên đều gặp trường hợp xấu: paper nêu một lưới $4 \times 4$ mà Wavefront đi 19 bước trong khi tối ưu là 11, còn gap lớn nhất nhóm gặp là 46.7\,\%. Paper không xét số lần quay nên không so được phần này.
 
-\todo{\BA{}: so với số liệu paper.}
+\paragraph{\BA.}
+Theo tóm tắt của bài báo~\cite{viet2013bastar}, paper so \BA{} với thuật toán BCD trên 15 môi trường mô phỏng, theo độ dài đường đi, số lượt quét và độ phủ, rồi thử trên robot thật. Nhóm không tìm được toàn văn nên không có số liệu của paper để đặt cạnh nhau. Dù có, các con số cũng không so trực tiếp được, vì bản đồ khác và thuật toán đối chứng khác (nhóm dùng STC, Wavefront và DFS).
+
+Vì vậy nhóm chỉ đối chiếu được mục tiêu của paper là phủ hết môi trường chưa biết trước. Với bản cài đặt của nhóm, điều này đúng trên 25/26 bản đồ ở tỉ lệ 2; ngoại lệ là \texttt{Paris\_1\_256} (Mục~\ref{sec:cost}). \BA-Opt phủ hết cả 26 bản đồ.
 
 % =====================================================================================================
 % MỤC 3.2 ĐIỂM 4: đồ thị log-log runtime so với lý thuyết; profiling phần tốn thời gian nhất
@@ -353,7 +356,7 @@ Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Tr�
 
 \textbf{Đối chiếu với lý thuyết (Wavefront):} số mũ đo được từ \kq{scaling}{1.15} đến \kq{scaling}{1.23}, thấp hơn nhiều so với cận trên $O(N + n^{1.5} \log n)$ ở Chương~\ref{ch:analysis}. Lan sóng và quét chỉ tốn $O(n)$; cận trên lớn là do BFS thoát kẹt, nhưng thực tế ô chưa phủ thường nằm gần chỗ kẹt nên BFS này dừng sớm. Tuy vậy, thời gian không hẳn tuyến tính: trên \texttt{32room\_000}, số ô mà BFS thoát kẹt duyệt qua chia cho $n$ vẫn tăng từ $0.01$ ở cỡ $32 \times 32$ lên $3.39$ ở cỡ $512 \times 512$.
 
-\todo{\BA{}: giải thích số mũ đo được.}
+\textbf{Đối chiếu với lý thuyết (\BA):} số mũ đo được là \kq{scaling}{0.97}--\kq{scaling}{1.06} với \BA{} và \kq{scaling}{1.11} với \BA-Opt, thấp hơn nhiều so với cận trên $O(N + n^2 \log n)$. Lý do nằm ở số lần quay lui $B$. Thí nghiệm này phóng to cùng một bản đồ, nên số ngóc ngách không tăng và $B$ gần như không đổi: 50--55 lần ở bản đồ phòng và 66--68 lần ở mê cung, dù $N$ tăng 64 và 16 lần (cột \texttt{backtracks} trong \texttt{results/ba\_star\_scaling.csv}). Khi $B$ là hằng số, $O(N + B\,n\log n)$ chỉ còn gần tuyến tính. Trường hợp xấu cần $B$ tăng cùng với $n$, tức là bản đồ lớn hơn và có thêm vật cản, nên số mũ ở đây không đại diện cho trường hợp đó.
 
 % =====================================================================================================
 % Từ đây đến hết mục Ablation: phần của từng thuật toán.
@@ -379,7 +382,27 @@ Số liệu profiling riêng của STC (\texttt{results/stc\_profiling.csv} và 
 % Nguồn: results/wavefront_scaling.csv, results/wavefront_summary.md
 Số liệu profiling riêng của \textbf{Wavefront} (Hình~\ref{fig:wavefront-scaling}) đo trên Intel Core i7-11800H, Windows 11, clang 22 (\texttt{-O2}), cũng khác máy trong Bảng~\ref{tab:machine}. Ở cỡ $512 \times 512$, trên bốn bản đồ có tường, thoát kẹt là pha tốn nhất ($54$--$69\,\%$ thời gian), còn lan sóng chiếm $14$--$22\,\%$ và quét chiếm $16$--$25\,\%$. Trên lưới trống robot không bị kẹt nên pha này bằng $0$.
 
-\todo{Pha tốn thời gian nhất của \BA.}
+% Nguồn: results/ba_star_scaling.csv
+Với \textbf{\BA}, Bảng~\ref{tab:ba-star-profiling} tách thời gian chạy thành hai pha, đo trên Intel Core Ultra 7 165H, Windows 11, g++ 16.2, khác máy trong Bảng~\ref{tab:machine}. Pha tốn nhất tuỳ bản đồ. Trên bản đồ trống, \BA{} hầu như không phải tìm đường nên gần toàn bộ thời gian là quét. Ở mê cung, \Astar{} chiếm gần ba phần tư. \BA-Opt giảm mạnh phần này dù duyệt nhiều ô hơn (3.3 triệu so với 2.1 triệu ô), có thể vì mỗi ô của BFS không cần thao tác heap. Đổi lại, \BA-Opt chậm hơn trên bản đồ trống, vì trước khi dừng nó phải duyệt lại mọi ô đã phủ để chắc chắn không sót ô nào.
+
+\begin{table}[htbp]
+\centering
+\caption{\BA: thời gian từng pha ở kích thước lớn nhất (lần chạy trung vị trong 15 lần)}
+\label{tab:ba-star-profiling}
+\small
+\begin{tabular}{lrlrrr}
+\toprule
+Bản đồ & $N$ & Thuật toán & Tổng (ms) & Quay lui (\%) & Quét, cập nhật $\mathcal{L}$ (\%) \\
+\midrule
+Trống & 1\,048\,576 & \BA{} & 91.0 & 0.2 & 99.8 \\
+ &  & \BA-Opt & 138.1 & 39.0 & 61.0 \\
+Phòng & 933\,376 & \BA{} & 146.2 & 44.3 & 55.7 \\
+ &  & \BA-Opt & 149.7 & 52.1 & 47.9 \\
+Mê cung & 948\,352 & \BA{} & 264.9 & 73.2 & 26.8 \\
+ &  & \BA-Opt & 150.2 & 53.1 & 46.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % MỤC 3.2 ĐIỂM 5: ít nhất một lựa chọn thiết kế, phân tích bằng ablation và độ nhạy tham số
 \section{Ablation và độ nhạy tham số}
@@ -392,13 +415,52 @@ Thuật toán & Lựa chọn & Kết luận \\
 \midrule
 STC       & Cách dựng cây khung: DFS, BFS, ưu tiên hướng (\texttt{H-Bias}, \texttt{AUTO\_STRAIGHT}) & Mọi cây khung giữ nguyên độ dài $4K$ và overlap $0\%$; ưu tiên đi thẳng giảm rõ số lần quay so với DFS/BFS \\
 Wavefront & Loại sóng: 4 hướng, 8 hướng, tắt sóng; độ nhạy \texttt{turn\_weight} & Sóng 4 hướng là lựa chọn cân bằng: sóng 8 hướng rút ngắn đường đi nhưng quay nhiều hơn, tắt sóng làm đường dài hơn. \texttt{turn\_weight} chỉ có ba chế độ, chọn $w = 3$ \\
-\BA       & Cách chọn điểm quay lui; hướng quét & \todo{} \\
+\BA       & Cách chọn điểm quay lui; hướng quét & Chọn theo độ dài đường đi giảm chi phí trên 6/8 bản đồ, không đổi trên bản đồ trống và tăng ở kho hàng (Bảng~\ref{tab:ba-star-ablation}). Hướng quét tốt nhất tuỳ bản đồ (Bảng~\ref{tab:ba-star-sweep}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 % Nguồn BA*: results/ba_star_ablation.csv (các dòng BA*-Paper, BA*+PathCost, BA*-Paper-EW)
-\todo{STC, \BA{}: bảng hoặc hình cho từng lựa chọn, kèm nhận xét khi nào không có lợi.}
+\subsection{STC: chiến lược dựng cây khung}
+\label{sec:stc-ablation}
+Hình~\ref{fig:stc-ablation} so sánh số lần quay chuẩn hoá (so với \texttt{STC-DFS}) của 4 chiến lược dựng cây khung và \texttt{STC-Opt} trên 53 bản đồ (trung vị và IQR). Trên bản đồ phòng và sơ đồ mặt bằng rộng, ưu tiên đi thẳng (\texttt{AUTO\_STRAIGHT}) và \texttt{STC-Opt} giảm rõ nhất (còn $61$--$64\,\%$ số lần quay của \texttt{STC-DFS}), trong khi \texttt{STC-BFS} đôi khi quay nhiều hơn hẳn trên hành lang dài (như sơ đồ văn phòng, $\approx 143\,\%$) vì tạo nhiều nhánh ngắn ngang. Ngược lại, trên mê cung hẹp nhiều tường (ít cạnh ngoài cây để hoán đổi), khoảng cách giữa các chiến lược thu hẹp còn khoảng $86$--$93\,\%$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig2_turn_comparison}
+  \caption{So sánh số lần quay chuẩn hoá (\% so với STC-DFS) giữa các chiến lược dựng cây khung và STC-Opt (trung vị và IQR trên 53 bản đồ).}
+  \label{fig:stc-ablation}
+\end{figure}
+
+\subsection{\BA: hướng quét}
+\label{sec:ba-star-sweep}
+% Nguồn: results/ba_star_ablation.csv, dòng Paper và Paper-EW, scale = 2
+\BA{} ưu tiên Bắc và Nam nên quét theo cột. Bản thử nghiệm Đông--Tây dùng đúng thuật toán đó trên bản đồ chuyển vị, tức là quét theo hàng.
+
+\begin{table}[htbp]
+\centering
+\caption{\BA: chi phí $E/N$ theo hướng quét, trong ngoặc là số lần quay trên 100 ô. Trung bình ở tỉ lệ 2, trên những ô xuất phát (cột ``Số lần'') mà mọi biến thể đều phủ hết.}
+\label{tab:ba-star-sweep}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Bản đồ & Số lần & Bắc--Nam & Đông--Tây & Thay đổi $E$ (\%) \\
+\midrule
+\texttt{empty-32-32} & 10 & 1.07 (3.18) & 1.08 (3.18) & $+0.2$ \\
+\texttt{room-32-32-4} & 10 & 2.12 (40.88) & 2.07 (39.33) & $-2.4$ \\
+\texttt{maze-32-32-2} & 10 & 2.20 (36.02) & 2.02 (31.02) & $-8.3$ \\
+\texttt{maze-32-32-4} & 9 & 1.62 (20.54) & 1.44 (13.09) & $-11.1$ \\
+\texttt{random-32-32-20} & 10 & 1.88 (31.89) & 1.89 (32.61) & $+0.3$ \\
+\texttt{den312d} & 5 & 1.42 (13.73) & 1.45 (12.70) & $+2.1$ \\
+\texttt{warehouse-10-20-10-2-2} & 10 & 1.48 (22.55) & 1.14 (5.07) & $-23.4$ \\
+\texttt{Berlin\_1\_256} & 10 & 1.17 (5.25) & 1.18 (5.51) & $+1.3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Đổi hướng có lợi trên bốn bản đồ và có hại trên bốn bản đồ còn lại, nên không có hướng nào tốt hơn nói chung (Wilcoxon hai phía trên 8 bản đồ, $p = 0.31$). Khác biệt lớn nhất là ở kho hàng: quét dọc theo lối đi giữa các kệ làm số lần quay giảm từ 22.55 xuống 5.07 trên 100 ô. Đây là lời giải thích hợp lý cho việc \BA{} kém trên bản đồ kho hàng ở Mục~\ref{sec:cost}. Hướng quét còn ảnh hưởng tới độ phủ: trên cả hai tỉ lệ, bản Bắc--Nam bỏ sót ô trong 1/160 lần chạy, bản Đông--Tây trong 10/160 lần.
+
+Ảnh hưởng của cách chọn điểm quay lui được phân tích cùng \BA-Opt ở Mục~\ref{sec:ba-star-opt}.
 
 \subsection{Wavefront: loại sóng}
 \label{sec:wavefront-ablation}
