@@ -46,3 +46,15 @@
 
 % ---- Mã lệnh: mọi \begin{verbatim} có khung
 \RecustomVerbatimEnvironment{verbatim}{Verbatim}{frame=single,rulecolor=\color{midgray},fontsize=\footnotesize,framesep=6pt}
+
+% ---- Tránh trang trống: chương nối tiếp nhau, hình và bảng được nằm chung trang với chữ
+\titleclass{\chapter}{straight}
+\titlespacing*{\chapter}{0pt}{2.2em}{1.0em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setlength{\bibsep}{3pt plus 1pt}

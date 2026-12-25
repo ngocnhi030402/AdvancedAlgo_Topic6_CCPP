@@ -6,7 +6,15 @@
 
 \textbf{\BA} phù hợp khi robot chưa có bản đồ, vì mỗi quyết định chỉ dựa vào những ô đã đi qua và 8 ô quanh chúng. Nên dùng \textbf{\BA-Opt} thay cho bản gốc: bản này đảm bảo phủ đủ (Định lý~\ref{thm:ba-star-opt-complete}) và có chi phí thấp hơn trên 24/25 bản đồ. Nếu đã có bản đồ và lối đi rộng ít nhất hai ô thì STC-Opt có chi phí thấp hơn (Bảng~\ref{tab:wilcoxon}).
 
-\todo{Khi nào nên dùng STC; so sánh chung ba thuật toán.}
+\todo{Khi nào nên dùng STC.}
+
+\paragraph{So sánh chung.}
+Không thuật toán nào tốt nhất trong mọi trường hợp; lựa chọn phụ thuộc vào bản đồ:
+\begin{itemize}
+  \item \textbf{Đã có bản đồ, và vật cản khớp với các khối $2 \times 2$} (nên mọi lối đi rộng ít nhất hai ô): chọn \textbf{STC-Opt}. Ở điều kiện này, STC-Opt có chi phí thấp nhất trên cả 25 bản đồ (Bảng~\ref{tab:wilcoxon}). Đổi lại, thời gian chạy tăng nhanh theo kích thước: khoảng 12.5\,s ở 1 triệu ô trên bản đồ trống (Bảng~\ref{tab:scaling}).
+  \item \textbf{Đã có bản đồ, nhưng có cửa hoặc lối đi rộng một ô, hoặc vật cản không khớp khối $2 \times 2$}: chọn \textbf{Wavefront} hoặc \textbf{Wavefront-Opt}. Cả hai phủ hết 26 bản đồ gốc, trong khi STC chỉ phủ trung bình 17.6\,\%.
+  \item \textbf{Chưa có bản đồ}: chọn \textbf{\BA-Opt}, vì STC và Wavefront đều cần biết trước bản đồ.
+\end{itemize}
 
 \section{Hạn chế}
 \paragraph{Wavefront.}
@@ -28,7 +36,8 @@
 
 \paragraph{Hạn chế của thực nghiệm.}
 \begin{itemize}
-  \item Chi phí được so sánh ở tỉ lệ 2, nơi mọi lối đi rộng ít nhất hai ô. Cách làm này có lợi cho STC, nên kết luận về chi phí không áp dụng cho bản đồ có lối đi rộng một ô.
+  \item Chi phí được so sánh ở tỉ lệ 2, nơi mọi lối đi rộng ít nhất hai ô. Cách làm này có lợi cho STC, nên kết luận về chi phí không áp dụng cho bản đồ có lối đi rộng một ô hoặc có vật cản không khớp khối $2 \times 2$ (ở tỉ lệ 3, STC chỉ phủ \kq{resolution_coverage}{80.3}\,\%).
+  \item Trong 25 bản đồ có 20 bản đồ tự sinh, mỗi loại 5 seed từ cùng một cách sinh, nên các mẫu không hoàn toàn độc lập và giá trị $p$ có thể lạc quan.
   \item Một lần quay được giả định tốn bằng hai bước đi. Robot thật có thể khác.
   \item Chỉ có một bản đồ thành phố và một bản đồ kho hàng, nên kết quả trên hai loại này là ví dụ, không phải kết luận thống kê.
   \item Lời giải tối ưu chỉ tính được trên bản đồ tối đa 16 ô.
