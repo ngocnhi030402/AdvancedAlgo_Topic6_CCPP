@@ -137,16 +137,6 @@ python scripts/plot_ba_star_results.py   # đồ thị thời gian chạy và s�
 python scripts/animate_ba_star.py        # ảnh động (GIF)
 ```
 
-### Bước 5: Cập nhật báo cáo
-
-Bước 1 ghi thẳng bảng và hình vào `Latex_report/`. Hình của STC và Wavefront nằm trong `results/figures/`, cần
-chép sang:
-
-```bash
-cp results/figures/fig[1235]_*.png results/figures/wavefront_*.png Latex_report/figures/
-```
-
-Sau đó biên dịch `Latex_report/main.tex` bằng pdfLaTeX, ví dụ trên Overleaf.
 
 ## Cấu hình và seed
 
