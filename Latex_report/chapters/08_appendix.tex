@@ -10,7 +10,7 @@
 \toprule
 Thành viên & Mã nguồn & Báo cáo & Video & \% \\
 \midrule
-\PersonName{STC} & STC, STC-Opt và kiểm thử; lưới và metric dùng chung; đo đạc, đồ thị và animation riêng của STC & Các mục STC và STC-Opt ở Chương~\ref{ch:algorithms}--\ref{ch:extensions} & \todo{} & \PersonPct{STC} \\
+\PersonName{STC} & STC, STC-Opt và kiểm thử; lưới và metric dùng chung; đo đạc, đồ thị và animation riêng của STC & Chương~\ref{ch:introduction}; các mục STC và STC-Opt ở Chương~\ref{ch:algorithms}--\ref{ch:extensions}, \ref{ch:conclusion} & \todo{} & \PersonPct{STC} \\
 \PersonName{Wavefront} & Wavefront, Wavefront-Opt, kiểm thử và đo đạc riêng của Wavefront & Các mục Wavefront và Wavefront-Opt ở Chương~\ref{ch:introduction}, \ref{ch:algorithms}--\ref{ch:conclusion}; cận xấp xỉ của Wavefront ở Mục~\ref{sec:approximation}; Phụ lục~\ref{app:wavefront} & \todo{} & \PersonPct{Wavefront} \\
 \PersonName{BAstar} & \BA{}, \BA-Opt và kiểm thử & Khung báo cáo ban đầu; Chương~\ref{ch:problem} (trừ cận xấp xỉ của Wavefront); các mục \BA{} và \BA-Opt ở Chương~\ref{ch:introduction}, \ref{ch:algorithms}--\ref{ch:conclusion} & Phần \BA{} và \BA-Opt & \PersonPct{BAstar} \\
 \PersonName{Benchmark} & Kiểm thử chung, bản đồ, benchmark, thống kê và đồ thị, demo & Chương~\ref{ch:experiments} (trừ các mục riêng của từng thuật toán); Mục~\ref{sec:framework}; Phụ lục~\ref{app:reproduce}, \ref{app:extra} & Thực nghiệm, so sánh ba thuật toán và kết luận & \PersonPct{Benchmark} \\
@@ -59,6 +59,8 @@ python scripts/plot_stc_results.py results
 python scripts/animate_stc.py results
 \end{verbatim}
 Lệnh đầu sinh các file \texttt{results/stc\_*.csv} và \texttt{results/stc\_demo\_paths.json} (tách riêng tập tinh chỉnh \texttt{seed = 7} và tập báo cáo \texttt{seed} $\in \{42, 101, 2026\}$). Hai lệnh sau vẽ 5 hình phân tích (\texttt{fig1}--\texttt{fig5}) và 3 animation GIF trong \texttt{results/figures/}.
+
+\textbf{Môi trường tái lập chính xác:} kết quả \texttt{results/stc\_*.csv} được tạo bằng \textbf{\texttt{g++ 13.2.0}} (MinGW-W64, \texttt{libstdc++}, C++17, Release). Khác trình biên dịch hoặc thư viện chuẩn (ví dụ \texttt{libc++} của Clang) có thể cho chuỗi số phân phối đều khác nhau ở cùng seed, làm lệch nhẹ các bản đồ tổng hợp. Bộ bản đồ riêng này (\texttt{maps/movingai/}, sơ đồ \texttt{floorplan\_office} và bản đồ tổng hợp $2\times 2$) được dùng bổ sung bên cạnh 26 bản đồ benchmark chung (\texttt{maps/benchmark/}) nhằm phân tích riêng \emph{partial mega-cell}, so sánh chiến lược cây khung và tính optimality gap nhánh cận của STC.
 
 \paragraph{Kết quả riêng của \BA.}
 Chạy từ thư mục gốc của repo, sau khi biên dịch, mất khoảng 30 giây:

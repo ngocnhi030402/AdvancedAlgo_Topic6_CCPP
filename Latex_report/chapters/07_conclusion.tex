@@ -6,7 +6,7 @@
 
 \textbf{\BA} phù hợp khi robot chưa có bản đồ, vì mỗi quyết định chỉ dựa vào những ô đã đi qua và 8 ô quanh chúng. Nên dùng \textbf{\BA-Opt} thay cho bản gốc: bản này đảm bảo phủ đủ (Định lý~\ref{thm:ba-star-opt-complete}) và có chi phí thấp hơn trên 24/25 bản đồ. Nếu đã có bản đồ và lối đi rộng ít nhất hai ô thì STC-Opt có chi phí thấp hơn (Bảng~\ref{tab:wilcoxon}).
 
-\todo{Khi nào nên dùng STC.}
+\textbf{STC} phù hợp khi bản đồ đã biết trước và các vật cản khớp với lưới khối $2 \times 2$ (hoặc mọi lối đi rộng ít nhất hai ô): cả STC và STC-Opt đều đạt độ phủ $100\,\%$ với overlap $0\,\%$. Nên dùng \textbf{STC-Opt} khi ưu tiên giảm số lần quay và chi phí hoàn thành (giảm trung bình \kq{improved}{27.6}\,\% số lần quay và \kq{improved}{7.1}\,\% chi phí $E$ so với STC gốc trên 25 bản đồ chung); nếu bản đồ rất lớn (khoảng $1$ triệu ô) và cần lập kế hoạch trong vài chục mili giây thì chọn \textbf{STC} gốc ($\approx 24$\,ms so với $\approx 12.5$\,s của STC-Opt).
 
 \paragraph{So sánh chung.}
 Không thuật toán nào tốt nhất trong mọi trường hợp; lựa chọn phụ thuộc vào bản đồ:
@@ -32,7 +32,12 @@ Không thuật toán nào tốt nhất trong mọi trường hợp; lựa chọn
   \item Chưa có cận cho độ dài đường đi ngoài cận hiển nhiên ở Mục~\ref{sec:approximation}.
 \end{itemize}
 
-\todo{Hạn chế của STC.}
+\paragraph{STC.}
+\begin{itemize}
+  \item Bỏ sót hoàn toàn các khối $2 \times 2$ chạm vật cản (\emph{partial mega-cell}), nên khi cửa hoặc lối đi chỉ rộng $1$ ô thì có thể bị kẹt trong một phòng: độ phủ trung bình trên 26 bản đồ gốc chỉ là $17.6\,\%$, và ở tỉ lệ 3 cũng chỉ đạt \kq{resolution_coverage}{80.3}\,\%.
+  \item Cần biết trước toàn bộ bản đồ để dựng cây khung (bản cài đặt hiện tại là offline).
+  \item Tìm kiếm cục bộ hoán đổi cạnh của STC-Opt chỉ bảo đảm cực tiểu cục bộ (dù đạt $0\,\%$ gap trên 8 bản đồ nhỏ đã thử) và có số mũ thời gian $1.46$--$1.65$, chậm hơn nhiều so với STC gốc ở quy mô $1$ triệu ô.
+\end{itemize}
 
 \paragraph{Hạn chế của thực nghiệm.}
 \begin{itemize}
@@ -52,4 +57,8 @@ Với \textbf{Wavefront}:
 
 Với \textbf{\BA}: chọn hướng quét theo từng vùng thay vì cố định Bắc--Nam. Trên \texttt{maps/dev}, chỉ riêng việc đổi hướng quét làm chi phí thay đổi từ $-23.4\,\%$ đến $+2.1\,\%$ tuỳ bản đồ (Bảng~\ref{tab:ba-star-sweep}), nhiều hơn mọi thay đổi của \BA-Opt trên kho hàng và mê cung lối đi rộng 4 ô.
 
-\todo{Hướng phát triển cho STC.}
+Với \textbf{STC}:
+\begin{itemize}
+  \item Xử lý các ô tự do còn sót trong \emph{partial mega-cell} (bổ sung pha vá cục bộ bằng BFS/\Astar{} hoặc mở rộng sang biến thể online như Spiral-STC) để đạt độ phủ $100\,\%$ ngay cả khi có tường và cửa dày $1$ ô.
+  \item Giảm độ phức tạp thời gian của STC-Opt bằng cấu trúc dữ liệu cây động (link--cut tree hoặc cập nhật LCA cục bộ) thay vì dựng lại mảng \texttt{parent/depth} sau mỗi phép hoán đổi, đồng thời mở rộng phân vùng nhiều robot theo hướng TMSTC$^*$~\cite{lu2023tmstc}.
+\end{itemize}

@@ -93,6 +93,8 @@ or tune an algorithm (`maps/README.md`).
 ## Reproduce the STC results
 
 This overwrites the files in `results/`. Only the runtimes differ from one computer to another.
+Exact reproduction of the synthetic maps uses **`g++ 13.2.0`** (MinGW-W64 `x86_64-ucrt-posix-seh`, `libstdc++`, C++17, Release); other standard libraries (e.g. Clang `libc++`) implement `std::uniform_*_distribution` differently and may generate slightly different synthetic maps for the same seed.
+Note: `bench_stc` evaluates a complementary STC suite (`maps/movingai/` native crops, `floorplan_office_*.map`, and 2 × 2-aligned synthetic maps) separate from the shared 26-map benchmark (`maps/benchmark/`).
 
 ```bash
 ./build/bench_stc results maps
