@@ -143,7 +143,7 @@ Kết luận ``A tốt hơn B'' dùng kiểm định Wilcoxon signed-rank \cite{
 Mức thay đổi của A so với B được tính riêng trên từng bản đồ là $(A - B)/B$, nên 25 bản đồ cho 25 giá trị. \emph{Trung bình} là tổng các giá trị này chia cho 25. \emph{Trung vị} là giá trị đứng giữa khi xếp theo thứ tự, ít bị ảnh hưởng bởi vài bản đồ cá biệt. \emph{Khoảng tứ phân vị} (IQR), ghi là $[Q_1; Q_3]$, chứa một nửa số bản đồ nằm giữa. Bảng~\ref{tab:wilcoxon} ghi trung vị kèm khoảng tứ phân vị; Bảng~\ref{tab:improved} ghi trung bình kèm khoảng tin cậy 95\,\%. Vì vậy hai bảng có thể cho hai số khác nhau cho cùng một cặp. Cũng vì tính trên từng bản đồ, trung bình này có thể hơi khác tỉ số giữa hai giá trị trung bình trong Bảng~\ref{tab:cost}.
 
 \paragraph{Đo thời gian và bộ nhớ.}
-Thời gian chạy là thời gian của cả lời gọi hàm, gồm cả bước tự kiểm tra đường đi bên trong một số bản cài đặt (trung bình khoảng 40--50\,\% thời gian của STC, dưới 10\,\% của \BA{}). Khi đo theo kích thước (Mục~\ref{sec:scaling}), mỗi phép đo dưới 1\,s được lặp 5 lần và lấy trung vị. Bộ nhớ đỉnh là lượng bộ nhớ động lớn nhất mà thuật toán cấp phát.
+Thời gian chạy là thời gian của cả lời gọi hàm, gồm cả bước tự kiểm tra đường đi bên trong một số bản cài đặt (trung bình khoảng một phần ba đến một nửa thời gian của STC, dưới 10\,\% của \BA{}). Khi đo theo kích thước (Mục~\ref{sec:scaling}), mỗi phép đo dưới 1\,s được lặp 5 lần và lấy trung vị. Bộ nhớ đỉnh là lượng bộ nhớ động lớn nhất mà thuật toán cấp phát.
 
 % =====================================================================================================
 \section{So sánh ba thuật toán}
@@ -375,7 +375,6 @@ Thuật toán & Trống & Phòng & Mê cung & Trống & Phòng & Mê cung & Tr�
   \label{fig:stc-profiling}
 \end{figure}
 
-% Hình ba_star_scaling chưa có trên main; thêm lại khi có tệp, nếu không sẽ lỗi biên dịch.
 Số liệu profiling riêng của STC (\texttt{results/stc\_profiling.csv} và Hình~\ref{fig:stc-profiling}) được đo trên máy \textbf{Intel Core i7-11800H (8C/16T), 15.8\,GB RAM, Windows 11, \texttt{g++ 13.2.0} (Release)}, khác với máy trong Bảng~\ref{tab:machine} dùng cho benchmark chung. Với \textbf{STC-DFS} (trung vị 30 lượt chạy trên lưới trống $512\times 512$, tổng $8.33$\,ms): pha dựng cây khung (\texttt{tree\_build}) tốn $4.64$\,ms ($\approx 56\,\%$), lần chu trình (\texttt{path\_trace}) tốn $3.14$\,ms ($\approx 38\,\%$), còn dựng lưới thô (\texttt{coarse\_build}) chỉ $0.51$\,ms ($\approx 6\,\%$). Với \textbf{STC-Opt} ($64\times 64$, tổng $4.95$\,ms), pha tìm kiếm cục bộ hoán đổi cạnh chiếm $\approx 92\,\%$ ($4.56$\,ms).
 
 \begin{figure}[htbp]
@@ -511,7 +510,7 @@ Tác dụng của sóng là nhỏ nhưng khá ổn định đối với độ d�
 
 \subsection{So với đường đi tối ưu}
 \label{sec:gappath}
-OPT được tính bằng thuật toán Dijkstra. Mỗi trạng thái gồm tập ô đã phủ, ô hiện tại và hướng đang đi; mỗi bước tốn $1 + 2 \times (\text{số lần quay})$. Số trạng thái tăng theo $2^{n}$ với $n$ là số ô, nên cách này chỉ dùng được cho bản đồ tối đa 16 ô. Mười ba bản đồ nhỏ được chia thành hai nhóm theo bề rộng lối đi (Bảng~\ref{tab:gap}).
+OPT được tính bằng thuật toán Dijkstra. Mỗi trạng thái gồm tập ô đã phủ, ô hiện tại và hướng đang đi; mỗi bước tốn $1 + 2 \times (\text{số lần quay})$. Số trạng thái tăng theo $2^{n}$ với $n$ là số ô, nên cách này chỉ dùng được cho bản đồ tối đa 16 ô. Mười ba bản đồ nhỏ được chia thành hai nhóm theo bề rộng lối đi (Bảng~\ref{tab:gap}). Nhóm thứ hai gồm năm bản đồ có lối đi hoặc cửa rộng 1 ô và một phòng trống $3 \times 5$; phòng này có cạnh lẻ nên các khối $2 \times 2$ không lấp kín được.
 
 \begin{table}[htbp]
 \centering
@@ -527,18 +526,18 @@ Thuật toán & Phủ hết & Gap độ dài (\%) & Số lần quay $-$ OPT & Tr
 \multicolumn{6}{l}{\emph{Lối đi rộng 2 ô (7 bản đồ)}} \\
 \rows{optimal_2-wide}
 \midrule
-\multicolumn{6}{l}{\emph{Có lối đi hoặc cửa rộng 1 ô (6 bản đồ)}} \\
+\multicolumn{6}{l}{\emph{Có lối đi hoặc cửa rộng 1 ô, hoặc cạnh lẻ (6 bản đồ)}} \\
 \rows{optimal_1-wide}
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{itemize}
-  \item \textbf{STC gần tối ưu khi phủ được}: độ dài bằng tối ưu, chi phí chỉ cao hơn khoảng \kq{optimal_2-wide}{3.9}\,\%. Khi có lối đi rộng 1 ô, STC không phủ hết được lần nào.
+  \item \textbf{STC gần tối ưu khi phủ được}: độ dài bằng tối ưu, chi phí chỉ cao hơn khoảng \kq{optimal_2-wide}{3.9}\,\%. Ở nhóm thứ hai, STC không phủ hết được lần nào.
   \item \textbf{Wavefront ổn định trên cả hai nhóm}: gap chi phí trung bình của hai bản là \kq{optimal_1-wide}{9.5}--\kq{optimal_2-wide}{14.6}\,\%.
   \item \textbf{\BA{} có gap lớn nhất ở nhóm lối đi rộng 2 ô}: trung bình \kq{optimal_2-wide}{57.7}\,\%, lớn nhất \kq{optimal_2-wide}{133}\,\%.
 \end{itemize}
-Không lần chạy nào tốt hơn OPT, đúng như mong đợi.
+Không lần chạy phủ hết nào tốt hơn OPT, đúng như mong đợi.
 
 % Phần của STC
 \subsection{STC: số lần quay}
