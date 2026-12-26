@@ -287,7 +287,7 @@ Các giá trị $E/n$ chỉ nên so sánh trong cùng một cột. $E/n$ giảm 
 \paragraph{STC và TMSTC$^*$.}
 Theo Gabriely và Rimon~\cite{gabriely2001stc}, STC cổ điển chạy trong thời gian $O(N)$, phủ đúng một lần ($0\,\%$ overlap) mọi khối $2\times 2$ hoàn toàn trống liên thông với điểm xuất phát, và bỏ sót các khối chạm vật cản. Bản cài đặt của nhóm khớp đúng các tính chất này: trên cả 25 bản đồ tỉ lệ 2, STC đạt độ phủ $100\,\%$ và overlap $0\,\%$; còn trên bản đồ gốc có cửa rộng 1 ô, STC chỉ phủ $0.6\,\%$ (\texttt{room-32-32-4}).
 
-Với bài toán giảm số lần quay, Lu và cộng sự (TMSTC$^*$)~\cite{lu2023tmstc} chứng minh rằng việc xây dựng cây khung ưu tiên đoạn thẳng giảm mạnh số lần quay và thời gian hoàn thành (giữ nguyên độ dài đường đi trên lưới 4 hướng). Dù khác quy mô (TMSTC$^*$ xét bài toán nhiều robot và mô hình có gia tốc), cùng cấu hình robot ($\lambda \approx 2$), bản \textbf{STC-Opt} của nhóm giảm trung bình \kq{improved}{27.6}\,\% số lần quay và \kq{wilcoxon}{4.7}\,\% chi phí $E$ so với STC gốc trên 25 bản đồ chung ($p < 0.001$), giữ nguyên overlap $0\,\%$.
+Với bài toán giảm số lần quay, Lu và cộng sự (TMSTC$^*$)~\cite{lu2023tmstc} chứng minh rằng việc xây dựng cây khung ưu tiên đoạn thẳng giảm mạnh số lần quay và thời gian hoàn thành (giữ nguyên độ dài đường đi trên lưới 4 hướng). Dù khác quy mô (TMSTC$^*$ xét bài toán nhiều robot và mô hình có gia tốc), cùng cấu hình robot ($\lambda \approx 2$), bản \textbf{STC-Opt} của nhóm giảm trung bình \kq{improved}{27.6}\,\% số lần quay và \kq{improved}{7.1}\,\% chi phí $E$ so với STC gốc trên 25 bản đồ chung ($p < 0.001$), giữ nguyên overlap $0\,\%$.
 
 \paragraph{Wavefront.}
 % Số của paper: Table 2 (cột ASLD), Table 1 (cột OS) và Figure 3 của Champagne Gareau và cộng sự (2023).
