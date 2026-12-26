@@ -73,7 +73,7 @@ Chương trình vẽ bản đồ (`x` là ô bị bỏ sót), kiểm tra đườ
 
 ## Chạy lại toàn bộ kết quả của báo cáo
 
-Chạy lần lượt 5 bước dưới đây sau khi biên dịch, tổng cộng khoảng 7 phút. Các lệnh **ghi đè** lên số liệu có sẵn
+Chạy lần lượt 4 bước dưới đây sau khi biên dịch, tổng cộng khoảng 7 phút. Các lệnh **ghi đè** lên số liệu có sẵn
 trong `results/` và `Latex_report/`. Mọi thuật toán đều tất định và seed đã cố định, nên khi chạy lại chỉ thời
 gian chạy và bộ nhớ thay đổi theo máy.
 
@@ -83,7 +83,6 @@ gian chạy và bộ nhớ thay đổi theo máy.
 | 2 | Kết quả riêng của STC | khoảng 2 phút |
 | 3 | Kết quả riêng của Wavefront | khoảng 1 phút |
 | 4 | Kết quả riêng của BA\* | khoảng 2 phút |
-| 5 | Đưa hình vào báo cáo và biên dịch PDF | |
 
 ### Bước 1: Benchmark chung
 
@@ -136,7 +135,6 @@ python scripts/plot_wavefront_results.py results    # sinh results/wavefront_sum
 python scripts/plot_ba_star_results.py   # đồ thị thời gian chạy và số lần quay
 python scripts/animate_ba_star.py        # ảnh động (GIF)
 ```
-
 
 ## Cấu hình và seed
 
